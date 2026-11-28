@@ -114,6 +114,7 @@ useResizeObserver(threeCanvasWrapper, (entries) => {
   updateCameraRendering(entries[0].contentRect.width, entries[0].contentRect.height);
 });
 useEventListener(window, 'keydown', onWindowKeydown);
+useEventListener(window, 'beforeunload', onWindowBeforeUnload);
 
 onMounted(initView);
 onUnmounted(() => {
@@ -220,6 +221,12 @@ async function loadPlanetAndInitEditor() {
 }
 
 // ------------------------------------------------------------------------------------------------
+
+async function onWindowBeforeUnload(event: BeforeUnloadEvent) {
+  if (EDITOR_STATE.value.planetEditedFlag) {
+    event.preventDefault();
+  }
+}
 
 async function onWindowKeydown(event: KeyboardEvent) {
   // Interrupt keybinds if a dialog is open,

@@ -113,6 +113,12 @@ function initEditorWorkers(): void {
 
 function initEditorEventSystem(): void {
   dataEventEndpoint
+    .onAny(() => {
+      if (EDITOR_STATE.value.planetEditedFlag) return;
+      if (EDITOR_STATE.value.status !== EditorStatusCode.Edition) return;
+      console.debug('Planet has been edited, switching planetEditedFlag to true');
+      EDITOR_STATE.value.planetEditedFlag = true;
+    })
     .on('lensFlareEnabled', (payload) => (EDITOR_SCENE_DATA.lensFlare!.mesh!.visible = payload.value))
     .on('sunlightAngle', (payload) => {
       const vRad = degToRad(Number.isNaN(payload.value) ? 0 : payload.value);
