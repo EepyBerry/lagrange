@@ -76,12 +76,14 @@ function stepResizeHandlePosition(direction: 'left' | 'right') {
   display: flex;
 
   & > .resizable-container__left {
+    position: relative;
     user-select: none;
     flex: 0 0 auto;
     min-width: 6rem;
     overflow-y: auto;
   }
   & > .resizable-container__right {
+    position: relative;
     user-select: none;
     flex: 1 1 0;
     min-width: 6rem;
@@ -91,12 +93,10 @@ function stepResizeHandlePosition(direction: 'left' | 'right') {
   & > .resizable-container-handle {
     flex-shrink: 0;
     position: relative;
-    width: 0.375rem;
+    width: 3px;
     padding: 0;
-    background: var(--lg-primary);
+    background: var(--lg-accent);
     border: none;
-    border-left: var(--lg-var-border-width) solid var(--lg-accent);
-    border-right: var(--lg-var-border-width) solid var(--lg-accent);
     color: white;
 
     display: flex;

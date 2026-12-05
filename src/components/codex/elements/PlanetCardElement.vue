@@ -1,11 +1,17 @@
 <template>
   <div ref="cardRoot" class="planet-card">
+    <!-- gizmos -->
+
     <!-- effects -->
-    <ExtraMetalSlugPlanetExplosion ref="extraPlanetExplosionRef" @obliteration="obliterationHidePlanetImage = true" />
+    <ExtraMetalSlugPlanetExplosion
+      ref="extraPlanetExplosionRef"
+      @obliteration="obliterationHidePlanetImage = true"
+      aria-hidden="true"
+    />
 
     <div class="planet-preview" :class="{ 'effect-hologram': EXTRAS_HOLOGRAM_EFFECT }">
       <!-- decoration -->
-      <svg viewBox="0 0 256 256" role="presentation">
+      <svg class="planet-preview__decoration" viewBox="0 0 256 256" role="presentation">
         <g v-show="!obliterationHidePlanetImage" class="planet-preview-gizmo">
           <g class="planet-preview-gizmo inner">
             <circle
@@ -57,7 +63,7 @@
       </svg>
 
       <!-- preview -->
-      <div v-show="!obliterationHidePlanetImage" class="planet-preview-inner">
+      <div v-show="!obliterationHidePlanetImage" class="planet-preview__inner">
         <img v-if="planet.preview" class="planet-image" :src="planet.preview" :alt="planet.data.planetName" />
         <iconify-icon
           v-else
@@ -172,7 +178,7 @@ function getPlanetCircleRadius() {
     align-items: center;
     justify-content: center;
 
-    svg {
+    .planet-preview__decoration {
       position: absolute;
       inset: 0;
       overflow: visible;
@@ -181,7 +187,7 @@ function getPlanetCircleRadius() {
         transition: all 150ms ease-in-out;
       }
     }
-    .planet-preview-inner {
+    .planet-preview__inner {
       width: 100%;
       height: 100%;
       .planet-image {

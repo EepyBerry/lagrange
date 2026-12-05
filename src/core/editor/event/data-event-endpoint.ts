@@ -10,6 +10,7 @@ export class DataEventEndpoint<TKey extends keyof DataEventPayloadTypeMap> {
   private readonly _listeners: DataEventEndpoint<keyof DataEventPayloadTypeMap>[] = [];
   public readonly eventHandlers: Map<TKey, (payload: DataEventPayloadTypeMap[TKey]) => void>;
 
+  private _globalHandler: () => void = () => {};
   private _canProcess: (payload: DataEventPayloadTypeMap[TKey]) => boolean = () => true;
 
   constructor(id?: string) {
@@ -20,6 +21,10 @@ export class DataEventEndpoint<TKey extends keyof DataEventPayloadTypeMap> {
   // ------------------------------------------------------------------------------------------------------------------
   // Linking
 
+  /**
+   * Adds one or more listeners to this instance's list
+   * @param endpoints
+   */
   public addListeners(endpoints: DataEventEndpoint<keyof DataEventPayloadTypeMap>[]) {
     for (const endpoint of endpoints) {
       if (!this._listeners.includes(endpoint)) {
@@ -28,6 +33,10 @@ export class DataEventEndpoint<TKey extends keyof DataEventPayloadTypeMap> {
     }
   }
 
+  /**
+   * Removes a listener from this instance's list if it exists
+   * @param id id of the listener to remove
+   */
   public disconnectListenerWithId(id: string) {
     const index = this._listeners.findIndex((listener) => listener.id === id);
     if (index !== -1) {
@@ -37,13 +46,20 @@ export class DataEventEndpoint<TKey extends keyof DataEventPayloadTypeMap> {
     }
   }
 
+  /**
+   * Clears this instance's configuration
+   */
   public dispose() {
     this._listeners.splice(0);
     this.eventHandlers.clear();
   }
 
   // ------------------------------------------------------------------------------------------------------------------
-  // Conditions
+  // Accessors
+
+  protected get globalHandler() {
+    return this._globalHandler;
+  }
 
   public get canProcess() {
     return this._canProcess;
@@ -55,9 +71,19 @@ export class DataEventEndpoint<TKey extends keyof DataEventPayloadTypeMap> {
   // ------------------------------------------------------------------------------------------------------------------
   // Emission
 
+  /**
+   * Emits the given event. Each listener is then synchronously called as follows:
+   * - the listener's global handler is called first, regardless the former's configuration (no-op by default)
+   * - if the listener's {@link canProcess} condition passes AND a corresponding handler exists for the event, it then processes said event
+   * @param key the event key
+   * @param payload the event payload
+   */
   public emit<EKey extends TKey>(key: EKey, payload: DataEventPayloadTypeMap[EKey]): void {
     for (let i = 0; i < this._listeners.length; i++) {
       const listener = this._listeners[i];
+      if (listener.globalHandler) {
+        listener.globalHandler();
+      }
       if (listener.canProcess(payload) && listener.eventHandlers.has(key)) {
         listener.processEvent(key, payload);
       }
@@ -67,12 +93,26 @@ export class DataEventEndpoint<TKey extends keyof DataEventPayloadTypeMap> {
   // ------------------------------------------------------------------------------------------------------------------
   // Reception
 
+  /**
+   * Sets the global handler. This handler triggers regardless of {@link canProcess} and registered {@link eventHandlers} entries
+   * @param handler the handler to call
+   */
+  public onAny(handler: () => void): this {
+    this._globalHandler = handler;
+    return this;
+  }
+
+  /**
+   * Registers a handler for the given event key
+   * @param key the event key
+   * @param handle the handler to call
+   */
   public on<EKey extends TKey>(key: EKey, handle: (event: DataEventPayloadTypeMap[EKey]) => void): this {
     this.eventHandlers.set(key, handle as (event: DataEventPayloadTypeMap[TKey]) => void);
     return this;
   }
 
-  public processEvent<EKey extends TKey>(key: EKey, payload: DataEventPayloadTypeMap[EKey]) {
+  protected processEvent<EKey extends TKey>(key: EKey, payload: DataEventPayloadTypeMap[EKey]) {
     this.eventHandlers.get(key)?.(payload);
   }
 }

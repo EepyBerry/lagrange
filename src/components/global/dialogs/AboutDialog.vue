@@ -17,6 +17,7 @@
             <p>{{ appVersion }}</p>
           </div>
           <div id="about-logo">
+            <SvgGizmoBorderNotchFilled />
             <AppLogo />
           </div>
           <div id="about-brief">
@@ -32,14 +33,14 @@
                   <iconify-icon mode="svg" icon="simple-icons:vuedotjs" width="3rem" style="fill: var(--lg-text)" />
                   <div>
                     <p>{{ $t('dialog.about.prefix_framework') }} <span class="highlight nowrap">Vue + Vite</span></p>
-                    <LgvBadge class="info">3.5.32</LgvBadge> <LgvBadge class="info">8.2.1</LgvBadge>
+                    <LgvBadge>3.5.32</LgvBadge> <LgvBadge>8.2.1</LgvBadge>
                   </div>
                 </div>
                 <div class="tech-block">
                   <iconify-icon mode="svg" icon="logos:threejs" width="3rem" style="fill: var(--lg-text)" />
                   <div>
                     <p>{{ $t('dialog.about.prefix_engine') }} <span class="highlight">three.js</span></p>
-                    <LgvBadge class="info">r185</LgvBadge>
+                    <LgvBadge>r185</LgvBadge>
                   </div>
                 </div>
               </div>
@@ -207,6 +208,7 @@ import type { AboutDialogExposes } from '@components/global/dialogs/AboutDialog.
 import type { LgvDialogExposes } from '@lib/components/base/LgvDialog.types.ts';
 import type { LvgTabGroupTab } from '@lib/components/layout/LgvTabGroup.types.ts';
 import AppLogo from '@components/global/elements/AppLogo.vue';
+import SvgGizmoBorderNotchFilled from '@components/global/svg/SVGGizmoBorderNotchFilled.vue';
 import LgvDialog from '@lib/components/base/LgvDialog.vue';
 import LgvLink from '@lib/components/base/LgvLink.vue';
 import LgvBadge from '@lib/components/custom/LgvBadge.vue';
@@ -229,7 +231,7 @@ const aboutTabs: ComputedRef<LvgTabGroupTab[]> = computed(() => [
   {
     name: 'credits',
     icon: 'ph:sparkle',
-    iconWidth: '2rem',
+    iconWidth: '1.5rem',
     title: i18n.t('dialog.about.tabs.credits'),
   },
 ]);
@@ -268,6 +270,7 @@ const appVersion = import.meta.env.APP_VERSION;
     }
 
     #about-logo {
+      height: 100%;
       position: relative;
       padding: 1rem;
       background: var(--lg-panel);
@@ -275,6 +278,7 @@ const appVersion = import.meta.env.APP_VERSION;
 
       display: flex;
       justify-content: center;
+      align-items: center;
     }
 
     #about-brief {
