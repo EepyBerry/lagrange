@@ -32,3 +32,6 @@ coverage
 
 # rollup-plugin-visualizer output
 stats.html
+
+# Direnv
+.direnv/
