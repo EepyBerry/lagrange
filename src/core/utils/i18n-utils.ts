@@ -1,4 +1,24 @@
+import type { KeyBindingAction } from '@/dexie.config.ts';
 import { PlanetType, PlanetClass } from '../types';
+
+export function getI18nKeybind(action: KeyBindingAction): string | undefined {
+  switch (action) {
+    case 'step-dolly-in':
+      return 'common.keybinds.step_dolly_in';
+    case 'step-dolly-out':
+      return 'common.keybinds.step_dolly_out';
+    case 'toggle-lens-flare':
+      return 'common.keybinds.lensflare';
+    case 'toggle-biomes':
+      return 'common.keybinds.biomes';
+    case 'toggle-clouds':
+      return 'common.keybinds.clouds';
+    case 'toggle-atmosphere':
+      return 'common.keybinds.atmosphere';
+    case 'take-screenshot':
+      return 'common.keybinds.screenshot';
+  }
+}
 
 export function getI18nPlanetType(planetType?: PlanetType): string {
   switch (planetType) {

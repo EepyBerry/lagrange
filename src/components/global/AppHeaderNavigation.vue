@@ -22,6 +22,7 @@
         variant="dark"
         link-type="internal"
         icon="material-symbols:format-list-bulleted"
+        icon-width="1.375rem"
         :href="uwuifyPath('/')"
       >
         {{ $t('codex.$title') }}
@@ -31,6 +32,7 @@
         variant="dark"
         link-type="internal"
         icon="material-symbols:edit-document-outline"
+        icon-width="1.375rem"
         :href="uwuifyPath('/planet-editor/new')"
       >
         {{ $t('editor.$title') }}

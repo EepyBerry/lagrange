@@ -8,7 +8,7 @@
     @close="handleClose()"
   >
     <template #title>
-      <iconify-icon class="contrast" icon="mingcute:settings-3-line" width="1.5rem" aria-hidden="true" />
+      <iconify-icon class="accent" icon="mingcute:settings-3-line" width="1.5rem" aria-hidden="true" />
       {{ $t('dialog.settings.$title') }}
     </template>
     <template #content>
@@ -254,7 +254,7 @@
 
         <LgvCollapsibleSection id="section-keybinds" icon="mingcute:hotkey-line">
           <template #title>
-            {{ $t('dialog.settings.keybinds') }}
+            {{ $t('common.keybinds.$title') }}
           </template>
           <template #content>
             <ParameterGrid>
@@ -268,65 +268,65 @@
                   updateCameraMouseControlsScheme();
                 "
               >
-                {{ $t('dialog.settings.keybinds_cameramousecontrols') }}:
+                {{ $t('common.keybinds.camera_mouse_controls') }}:
               </ParameterCheckbox>
               <ParameterDivider bordered />
               <ParameterKeyBinding
                 icon="mingcute:zoom-in-line"
-                :key-bind="getKeyBind(KeyBindingAction.StepDollyIn)"
+                :key-bind="getKeybind(keyBinds, KeyBindingAction.StepDollyIn)"
                 :selected="selectedAction === KeyBindingAction.StepDollyIn"
                 @toggle="toggleAction(KeyBindingAction.StepDollyIn)"
               >
-                {{ $t('dialog.settings.keybinds_stepdollyin') }}
+                {{ $t('common.keybinds.step_dolly_in') }}
               </ParameterKeyBinding>
               <ParameterKeyBinding
                 icon="mingcute:zoom-out-line"
-                :key-bind="getKeyBind(KeyBindingAction.StepDollyOut)"
+                :key-bind="getKeybind(keyBinds, KeyBindingAction.StepDollyOut)"
                 :selected="selectedAction === KeyBindingAction.StepDollyOut"
                 @toggle="toggleAction(KeyBindingAction.StepDollyOut)"
               >
-                {{ $t('dialog.settings.keybinds_stepdollyout') }}
+                {{ $t('common.keybinds.step_dolly_out') }}
               </ParameterKeyBinding>
               <ParameterDivider bordered />
               <ParameterKeyBinding
                 icon="mingcute:sun-line"
-                :key-bind="getKeyBind(KeyBindingAction.ToggleLensFlare)"
+                :key-bind="getKeybind(keyBinds, KeyBindingAction.ToggleLensFlare)"
                 :selected="selectedAction === KeyBindingAction.ToggleLensFlare"
                 @toggle="toggleAction(KeyBindingAction.ToggleLensFlare)"
               >
-                {{ $t('dialog.settings.keybinds_lensflare') }}
+                {{ $t('common.keybinds.lensflare') }}
               </ParameterKeyBinding>
               <ParameterKeyBinding
                 icon="mingcute:mountain-2-line"
-                :key-bind="getKeyBind(KeyBindingAction.ToggleBiomes)"
+                :key-bind="getKeybind(keyBinds, KeyBindingAction.ToggleBiomes)"
                 :selected="selectedAction === KeyBindingAction.ToggleBiomes"
                 @toggle="toggleAction(KeyBindingAction.ToggleBiomes)"
               >
-                {{ $t('dialog.settings.keybinds_biomes') }}
+                {{ $t('common.keybinds.biomes') }}
               </ParameterKeyBinding>
               <ParameterKeyBinding
                 icon="mingcute:clouds-line"
-                :key-bind="getKeyBind(KeyBindingAction.ToggleClouds)"
+                :key-bind="getKeybind(keyBinds, KeyBindingAction.ToggleClouds)"
                 :selected="selectedAction === KeyBindingAction.ToggleClouds"
                 @toggle="toggleAction(KeyBindingAction.ToggleClouds)"
               >
-                {{ $t('dialog.settings.keybinds_clouds') }}
+                {{ $t('common.keybinds.clouds') }}
               </ParameterKeyBinding>
               <ParameterKeyBinding
                 icon="material-symbols:line-curve-rounded"
-                :key-bind="getKeyBind(KeyBindingAction.ToggleAtmosphere)"
+                :key-bind="getKeybind(keyBinds, KeyBindingAction.ToggleAtmosphere)"
                 :selected="selectedAction === KeyBindingAction.ToggleAtmosphere"
                 @toggle="toggleAction(KeyBindingAction.ToggleAtmosphere)"
               >
-                {{ $t('dialog.settings.keybinds_atmosphere') }}
+                {{ $t('common.keybinds.atmosphere') }}
               </ParameterKeyBinding>
               <ParameterKeyBinding
                 icon="mingcute:screenshot-line"
-                :key-bind="getKeyBind(KeyBindingAction.TakeScreenshot)"
+                :key-bind="getKeybind(keyBinds, KeyBindingAction.TakeScreenshot)"
                 :selected="selectedAction === KeyBindingAction.TakeScreenshot"
                 @toggle="toggleAction(KeyBindingAction.TakeScreenshot)"
               >
-                {{ $t('dialog.settings.keybinds_screenshot') }}
+                {{ $t('common.keybinds.screenshot') }}
               </ParameterKeyBinding>
             </ParameterGrid>
           </template>
@@ -503,6 +503,7 @@ import { saveAs } from 'file-saver';
 import { defineAsyncComponent, onMounted, ref, useTemplateRef, watch, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import * as DexieService from '@/core/services/dexie.service';
+import { getKeybind } from '@/core/utils/dexie-utils';
 import {
   type CameraMouseControlsScheme,
   idb,
@@ -676,10 +677,6 @@ async function setSelectedActionKey(event: KeyboardEvent) {
     .then(() => (keyBinds.value[kbidx].key = event.key.toUpperCase()))
     .catch((e) => console.error('<Lagrange> (Dexie) Keybinds failed to update', e));
   toggleAction(keyBinds.value[kbidx].action);
-}
-
-function getKeyBind(action: string) {
-  return keyBinds.value.find((kb) => kb.action === action);
 }
 </script>
 

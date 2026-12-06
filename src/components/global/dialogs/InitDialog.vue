@@ -8,7 +8,7 @@
     :aria-label="$t('a11y.dialog_init')"
   >
     <template #title>
-      <iconify-icon class="contrast" icon="ph:info" width="1.5rem" aria-hidden="true" />
+      <iconify-icon class="accent" icon="ph:info" width="1.5rem" aria-hidden="true" />
       {{ $t('dialog.init.$title') }}
     </template>
     <template #content>
@@ -28,7 +28,7 @@
             <LgvNotification id="tmp-notification" type="warn">
               {{ $t('dialog.init.$tmp_wip') }}
             </LgvNotification>
-            <LgvCollapsibleSection id="init-update-brief" icon="mingcute:news-line">
+            <LgvCollapsibleSection id="init-update-brief" icon="mingcute:news-line" variant="filled">
               <template #title>{{ $t('dialog.init.update_title') }}</template>
               <template #content>
                 {{ $t('dialog.init.update_brief') }}
@@ -38,7 +38,7 @@
         </section>
 
         <LgvCollapsibleSection icon="mingcute-hotkey-line">
-          <template #title>{{ $t('dialog.init.keybinds') }}</template>
+          <template #title>{{ $t('common.keybinds.$title') }}</template>
           <template #content>
             <p>
               {{ $t('dialog.init.keybinds_note') }}
@@ -52,25 +52,9 @@
               </span>
             </p>
             <ul class="controls-container controls">
-              <li>
-                <span class="keybind">{{ keybinds[0]?.key }}</span>
-                <span>{{ $t('dialog.init.keybinds_lensflare') }}</span>
-              </li>
-              <li>
-                <span class="keybind">{{ keybinds[1]?.key }}</span>
-                <span>{{ $t('dialog.init.keybinds_biomes') }}</span>
-              </li>
-              <li>
-                <span class="keybind">{{ keybinds[2]?.key }}</span>
-                <span>{{ $t('dialog.init.keybinds_clouds') }}</span>
-              </li>
-              <li>
-                <span class="keybind">{{ keybinds[3]?.key }}</span>
-                <span>{{ $t('dialog.init.keybinds_atmosphere') }}</span>
-              </li>
-              <li>
-                <span class="keybind">{{ keybinds[4]?.key }}</span>
-                <span>{{ $t('dialog.init.keybinds_screenshot') }}</span>
+              <li v-for="keybind of keybinds" :key="keybind.id">
+                <span class="keybind">{{ getKeybind(keybinds, keybind.action)?.key }}</span>
+                <span>{{ $t(getI18nKeybind(keybind.action) ?? 'MISSING_TRANSLATION') }}</span>
               </li>
             </ul>
           </template>
@@ -179,12 +163,14 @@
 import type { InitDialogExposes } from '@components/global/dialogs/InitDialog.types.ts';
 import type { LgvDialogExposes } from '@lib/components/base/LgvDialog.types.ts';
 import AppLogo from '@components/global/elements/AppLogo.vue';
+import { getKeybind } from '@core/utils/dexie-utils.ts';
+import { getI18nKeybind } from '@core/utils/i18n-utils.ts';
 import LgvButton from '@lib/components/base/LgvButton.vue';
 import LgvDialog from '@lib/components/base/LgvDialog.vue';
 import LgvNotification from '@lib/components/custom/LgvNotification.vue';
 import LgvCollapsibleSection from '@lib/components/layout/LgvCollapsibleSection.vue';
 import { onMounted, ref, useTemplateRef } from 'vue';
-import type { IDBKeyBinding } from '@/dexie.config';
+import { type IDBKeyBinding } from '@/dexie.config';
 
 const dialogRef = useTemplateRef<LgvDialogExposes>('dialogRef');
 defineExpose<InitDialogExposes>({ open: () => dialogRef.value?.open!() });
@@ -255,8 +241,7 @@ function doClose() {
     }
     .collapsible-section {
       width: 100%;
-      border-left: none;
-      border-right: none;
+      padding: 1px 0;
     }
   }
   #init-intro {

@@ -12,7 +12,7 @@ export type SkyboxName =
   | 'chromakey';
 export type CameraMouseControlsScheme = 'standard' | 'inverted';
 
-type TKeyBindingAction = (typeof KeyBindingAction)[keyof typeof KeyBindingAction];
+export type KeyBindingAction = (typeof KeyBindingAction)[keyof typeof KeyBindingAction];
 export const KeyBindingAction = {
   ToggleLensFlare: 'toggle-lens-flare',
   ToggleClouds: 'toggle-clouds',
@@ -25,7 +25,7 @@ export const KeyBindingAction = {
 
 export interface IDBKeyBinding {
   id: number;
-  action: TKeyBindingAction;
+  action: KeyBindingAction;
   key: string;
 }
 export interface IDBSettings {
