@@ -159,7 +159,7 @@
                       name="rendering-backend-select"
                       :value="'webgpu'"
                       :button-aria-label="$t('a11y.editor_rendering_backend_webgpu')"
-                      :disabled="!getGraphicsCapabilities(appSettings.renderingBackend).info.isAvailable"
+                      :disabled="!getGraphicsCapabilities('webgpu').info.isAvailable"
                     >
                       <iconify-icon class="icon" icon="simple-icons:webgpu" width="1.5rem" aria-hidden="true" />
                       {{ $t('dialog.settings.editor_rendering_backend_webgpu') }}
@@ -173,10 +173,7 @@
                       : $t('dialog.settings.editor_rendering_backend_webgpu_notification')
                   }}
                 </LgvNotification>
-                <LgvNotification
-                  v-if="!getGraphicsCapabilities(appSettings.renderingBackend).info.isAvailable"
-                  type="warn"
-                >
+                <LgvNotification v-if="!getGraphicsCapabilities('webgpu').info.isAvailable" type="warn">
                   {{ $t('dialog.settings.editor_rendering_backend_webgpu_unavailable') }}
                 </LgvNotification>
                 <ParameterDivider bordered />
