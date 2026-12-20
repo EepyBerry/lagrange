@@ -34,6 +34,7 @@ export type EditorWorkers = {
 };
 
 // ----------------------------------------------------------------------------
+
 export const EDITOR_WORKERS: EditorWorkers = {};
 export const EDITOR_SCENE_DATA: Partial<EditorSceneData> = {
   rings: [],

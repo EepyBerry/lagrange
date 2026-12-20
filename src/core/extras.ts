@@ -1,4 +1,3 @@
-import { DateTime } from 'luxon';
 import { ref, type Ref } from 'vue';
 
 export const EXTRAS_CRT_EFFECT = ref(false);
@@ -16,7 +15,7 @@ export function uwuifyPath(path: string): string {
 
 // prettier-ignore
 export function checkSpecialDay(): SpecialDayInfo | undefined {
-  const now = DateTime.now();
+  const now = new Date();
   if (isDayOfMonth(now, 1, 1))              return { emoji: ['noto:confetti-ball'],                          translationKey: 'extras.day_newyear' };
   if (isDayOfMonth(now, 2, 14))             return { emoji: ['noto:heart-with-arrow'],                       translationKey: 'extras.day_valentines' };
   if (isDayOfMonth(now, 2, 27))             return { emoji: ['noto:strawberry'],                             translationKey: 'extras.day_strawberry' };
@@ -47,7 +46,7 @@ export function checkSpecialDay(): SpecialDayInfo | undefined {
 
 // ----------------------------------------------------------------------------
 
-const isMonth = (dt: DateTime, month: number) => dt.month === month;
-const isDayOfMonth = (dt: DateTime, month: number, day: number) => dt.month === month && dt.day === day;
-const isDayOfMonthBetween = (dt: DateTime, month: number, dayStart: number, dayEnd: number) =>
-  dt.month === month && dt.day >= dayStart && dt.day <= dayEnd;
+const isMonth = (dt: Date, month: number) => dt.getMonth() === month - 1;
+const isDayOfMonth = (dt: Date, month: number, day: number) => dt.getMonth() === month - 1 && dt.getDate() === day;
+const isDayOfMonthBetween = (dt: Date, month: number, dayStart: number, dayEnd: number) =>
+  dt.getMonth() === month - 1 && dt.getDate() >= dayStart && dt.getDate() <= dayEnd;

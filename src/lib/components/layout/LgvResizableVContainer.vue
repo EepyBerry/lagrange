@@ -46,9 +46,7 @@ function disableDragging() {
 }
 
 function calculateResizeHandlePosition($event: PointerEvent) {
-  if (isResizeHandleDragging.value === false) {
-    return;
-  }
+  if (!isResizeHandleDragging.value) return;
   const containerRect = container.value!.getBoundingClientRect();
   const pointerRelativeY = props.flipped ? containerRect.bottom - $event.clientY : $event.clientY - containerRect.top;
   topPanelHeight.value = `clamp(6rem, ${pointerRelativeY}px, calc(100% - 6.375rem))`;
