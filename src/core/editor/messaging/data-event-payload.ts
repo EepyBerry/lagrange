@@ -1,4 +1,4 @@
-import type { DataEventContext } from '@core/editor/event/data-event.types.ts';
+import type { DataEventContext } from '@core/editor/messaging/data-event.types.ts';
 
 /**
  * The core event type, fired from {@link DataEventEndpoint}s

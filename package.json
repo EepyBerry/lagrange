@@ -32,6 +32,7 @@
     "@floating-ui/vue": "^2.0.1",
     "@unhead/vue": "^3.4.2",
     "@vueuse/core": "^15.0.0",
+    "@vueuse/rxjs": "^15.1.0",
     "color.js": "^1.2.0",
     "crypto-hash": "^4.0.1",
     "dexie": "^4.4.6",

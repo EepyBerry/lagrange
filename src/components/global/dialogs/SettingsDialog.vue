@@ -471,6 +471,7 @@
 <script setup lang="ts">
 import type { ClearDataConfirmDialogExposes } from '@components/global/dialogs/ClearDataConfirmDialog.types.ts';
 import type { SettingsDialogExposes } from '@components/global/dialogs/SettingsDialog.types.ts';
+import type { OpenToastUIEvent } from '@core/composables/ui-event.types.ts';
 import type { LgvDialogExposes } from '@lib/components/base/LgvDialog.types.ts';
 import ParameterCheckbox from '@components/global/parameters/ParameterCheckbox.vue';
 import ParameterDivider from '@components/global/parameters/ParameterDivider.vue';
@@ -481,6 +482,7 @@ import ParameterRadioOption from '@components/global/parameters/ParameterRadioOp
 import ParameterSelect from '@components/global/parameters/ParameterSelect.vue';
 import ParameterSlider from '@components/global/parameters/ParameterSlider.vue';
 import { getGraphicsCapabilities } from '@core/capabilities/capabilities.ts';
+import { useUIEventEmitter } from '@core/composables/ui-event.composable.ts';
 import { setCameraControlScheme, setCameraFOV, swapSceneSkybox } from '@core/editor/editor.service.ts';
 import {
   EXTRAS_CAT_MODE,
@@ -490,7 +492,6 @@ import {
   EXTRAS_SPECIAL_DAYS,
 } from '@core/extras';
 import { readFileSettings } from '@core/helpers/import.helper';
-import { UIEventBus } from '@core/ui-event-bus.ts';
 import { mapLocale } from '@core/utils/utils';
 import LgvButton from '@lib/components/base/LgvButton.vue';
 import LgvDialog from '@lib/components/base/LgvDialog.vue';
@@ -548,6 +549,9 @@ const failedToPersist: Ref<boolean> = ref(false);
 const selectedAction: Ref<string | null> = ref(null);
 const keyBinds: Ref<IDBKeyBinding[]> = ref([]);
 
+const toastEventEmitter = useUIEventEmitter<OpenToastUIEvent>('toast');
+const dataClearEventEmitter = useUIEventEmitter('data-clear');
+
 let dataLoaded = false;
 
 onMounted(async () => {
@@ -593,7 +597,13 @@ async function importData(event: Event) {
   appSettings.value = data.settings!;
   keyBinds.value.splice(0);
   keyBinds.value.push(...data.keyBindings);
-  await updateSettings().then(() => UIEventBus.sendToastEvent('success', 'toast.settings_import_success', 5000));
+  await updateSettings().then(() =>
+    toastEventEmitter.emit({
+      type: 'success',
+      translationKey: 'toast.settings_import_success',
+      timeoutMillis: 3000,
+    }),
+  );
 }
 
 async function exportData() {
@@ -605,7 +615,7 @@ async function exportData() {
 async function clearAllData() {
   await DexieService.clearData();
   await loadData();
-  UIEventBus.sendDataClearEvent();
+  dataClearEventEmitter.emit();
 }
 
 function toggleAction(action: string): void {

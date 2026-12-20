@@ -1,6 +1,6 @@
-import type { DataEventPayloadTypeMap } from '@core/editor/event/data-event.types.ts';
+import type { DataEventPayloadTypeMap } from '@core/editor/messaging/data-event.types.ts';
 import type PlanetData from '@core/models/planet/planet-data.model.ts';
-import { DataEventEndpoint } from '@core/editor/event/data-event-endpoint.ts';
+import { DataEventEndpoint } from '@core/editor/messaging/data-event-endpoint.ts';
 import { EDITOR_SCENE_DATA } from '@core/editor/state/editor.state.ts';
 import { shiftHue, tintToMatrix, whitescale } from '@tsl/utils/color.tsl.ts';
 import {

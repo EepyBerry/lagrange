@@ -25,6 +25,8 @@ export type EditorState = {
   renderPipelineData: RenderPipelineData;
   status: EditorStatusCode;
   planetEditedFlag: boolean;
+  inspectorSide: 'left' | 'right';
+  inspectorOrdering: 'standard' | 'flipped';
 };
 export type EditorWorkers = {
   texture?: TextureWorkerInterface;
@@ -44,4 +46,6 @@ export const EDITOR_STATE: Ref<EditorState> = ref({
   renderPipelineData: new RenderPipelineData(),
   status: EditorStatusCode.Unloaded,
   planetEditedFlag: false,
+  inspectorSide: 'left',
+  inspectorOrdering: 'standard',
 });

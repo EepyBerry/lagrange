@@ -1,5 +1,5 @@
-import type { DataEventPayloadTypeMap } from '@core/editor/event/data-event.types.ts';
-import { DataEventEndpoint } from '@core/editor/event/data-event-endpoint.ts';
+import type { DataEventPayloadTypeMap } from '@core/editor/messaging/data-event.types.ts';
+import { DataEventEndpoint } from '@core/editor/messaging/data-event-endpoint.ts';
 import {
   type BaseRenderPipelineIdentifier,
   BaseRenderPipelineNone,

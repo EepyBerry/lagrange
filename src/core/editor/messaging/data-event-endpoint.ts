@@ -1,4 +1,4 @@
-import type { DataEventPayloadTypeMap } from '@core/editor/event/data-event.types.ts';
+import type { DataEventPayloadTypeMap } from '@core/editor/messaging/data-event.types.ts';
 import { nanoid } from 'nanoid';
 
 /**

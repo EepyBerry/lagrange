@@ -7,21 +7,21 @@
 </template>
 
 <script setup lang="ts">
+import type { OpenToastUIEvent } from '@core/composables/ui-event.types.ts';
 import type { EditorMessageLevel } from '@core/types';
 import ToastElement from '@components/global/elements/ToastElement.vue';
-import { UIEventBus } from '@core/ui-event-bus.ts';
-import { ref, watch, type Ref } from 'vue';
+import { useUIEventListener } from '@core/composables/ui-event.composable.ts';
+import { ref, type Ref } from 'vue';
 
 const toastType: Ref<EditorMessageLevel> = ref('info');
 const toastMessageRaw: Ref<string> = ref('');
 const isToastShown: Ref<boolean> = ref(false);
 
-let timeoutId: NodeJS.Timeout | null = null;
-
-watch(UIEventBus.toastEvent, (evt) => {
-  if (evt === null) return;
-  showToast(evt.type, evt.translationKey, evt.millis);
+useUIEventListener('toast', (evt: OpenToastUIEvent) => {
+  showToast(evt.type, evt.translationKey, evt.timeoutMillis);
 });
+
+let timeoutId: NodeJS.Timeout | null = null;
 
 function showToast(type: EditorMessageLevel, translationKey: string, millis: number) {
   if (timeoutId !== null) {

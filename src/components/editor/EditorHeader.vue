@@ -1,29 +1,42 @@
 <template>
   <section id="editor-header">
     <AppHeaderNavigation />
-    <div id="editor-header-positioning">
-      <LgvButton
-        variant="icon"
-        :icon="
-          inspectorSide === 'left' ? 'material-symbols:dock-to-right-outline' : 'material-symbols:dock-to-left-outline'
-        "
-        icon-width="1.375rem"
-        :aria-label="$t('a11y.editor_inspector_side')"
-        :title="$t('a11y.editor_inspector_side')"
-        @click="toggleInspectorSide"
-      />
-      <LgvButton
-        variant="icon"
-        :icon="inspectorOrdering === 'standard' ? 'akar-icons:panel-top' : 'akar-icons:panel-bottom'"
-        icon-width="1.25rem"
-        :aria-label="$t('a11y.editor_inspector_ordering')"
-        :title="$t('a11y.editor_inspector_ordering')"
-        @click="toggleInspectorOrdering"
-      />
+    <div id="editor-header-actions-left">
+      <LgvFloatingWrapper
+        v-model="isLayoutMenuOpen"
+        :anchor="{
+          id: 'layout-menu-trigger',
+          variant: 'icon',
+          icon: 'material-symbols:space-dashboard-outline',
+          a11yLabel: $t('main.header.menu_layout'),
+        }"
+        :panel="{ id: 'layout-menu' }"
+        placement="bottom-start"
+        :middleware="[offset(8)]"
+      >
+        <div id="layout-menu">
+          <LgvButton
+            variant="icon"
+            :icon="inspectorSide === 'left' ? 'material-symbols:dock-to-right' : 'material-symbols:dock-to-left'"
+            icon-width="1.375rem"
+            :aria-label="$t('a11y.editor_inspector_side')"
+            :title="$t('a11y.editor_inspector_side')"
+            @click="toggleInspectorSide"
+          />
+          <LgvButton
+            variant="icon"
+            :icon="inspectorOrdering === 'standard' ? 'akar-icons:panel-top' : 'akar-icons:panel-bottom'"
+            icon-width="1.25rem"
+            :aria-label="$t('a11y.editor_inspector_ordering')"
+            :title="$t('a11y.editor_inspector_ordering')"
+            @click="toggleInspectorOrdering"
+          />
+        </div>
+      </LgvFloatingWrapper>
     </div>
     <div id="editor-header-naming">
       <input
-        v-if="editMode"
+        v-if="planetNameEditMode"
         ref="planetNameInput"
         v-model="EDITOR_STATE.planetData.planetName"
         class="lg"
@@ -37,89 +50,95 @@
 
       <LgvButton
         variant="icon"
-        :icon="editMode ? 'mingcute:check-line' : 'mingcute:edit-2-line'"
-        :a11y-label="$t(editMode ? 'main.header.rename_confirm' : 'main.header.rename')"
+        :icon="planetNameEditMode ? 'mingcute:check-line' : 'mingcute:edit-2-line'"
+        :a11y-label="$t(planetNameEditMode ? 'main.header.rename_confirm' : 'main.header.rename')"
         icon-width="1.25rem"
         @click="toggleEditMode"
       />
     </div>
-    <div id="editor-header-actions">
+    <div id="editor-header-actions-right">
       <LgvButton
         variant="icon"
         icon="tabler:reload"
         :a11y-label="$t('main.header.reset')"
         @click="resetDialog!.open()"
       />
-      <LgvButton
-        id="planet-info__randomize-menu-trigger"
-        ref="randomMenuTrigger"
-        variant="icon"
-        icon="mingcute:shuffle-2-fill"
-        :class="{ active: isRandomMenuOpen }"
-        :a11y-label="$t('main.header.menu_random')"
-      />
-      <LgvButton
-        id="planet-info__save-menu-trigger"
-        ref="saveMenuTrigger"
-        variant="icon"
-        :icon="isSaveMenuOpen ? 'mdi:content-save-minus-outline' : 'mdi:content-save-plus-outline'"
-        :class="{ active: isSaveMenuOpen }"
-        :a11y-label="$t('main.header.menu_save')"
-      />
+      <LgvFloatingWrapper
+        v-model="isRandomMenuOpen"
+        :anchor="{
+          id: 'randomize-menu-trigger',
+          variant: 'icon',
+          icon: 'mingcute:shuffle-2-fill',
+          a11yLabel: $t('main.header.menu_random'),
+        }"
+        :panel="{ id: 'randomizer-menu' }"
+        placement="bottom-end"
+        :middleware="[offset(8)]"
+      >
+        <div id="randomizer-menu">
+          <div class="seed-input">
+            <label for="random-seed">Seed</label>
+            <input id="random-seed" v-model="MathUtils.PRNG_SEED.value" type="text" />
+          </div>
+          <div class="actions">
+            <LgvButton class="sm" icon="tabler:seeding" @click="MathUtils.regenerateSeed()">
+              {{ $t('editor.$action_reseed') }}
+            </LgvButton>
+            <LgvButton class="sm success" icon="mingcute:shuffle-2-fill" @click="$emit('random')">
+              {{ $t('editor.$action_random') }}
+            </LgvButton>
+          </div>
+        </div>
+      </LgvFloatingWrapper>
+      <LgvFloatingWrapper
+        v-model="isSaveMenuOpen"
+        :anchor="{
+          id: 'save-menu-trigger',
+          variant: 'icon',
+          icon: isSaveMenuOpen ? 'mdi:content-save-minus-outline' : 'mdi:content-save-plus-outline',
+          a11yLabel: $t('main.header.menu_save'),
+        }"
+        :panel="{ id: 'save-menu' }"
+        placement="bottom-end"
+        :middleware="[offset(8)]"
+      >
+        <div id="save-menu">
+          <LgvButton
+            variant="dark"
+            class="save-menu-button"
+            icon="mingcute:save-2-line"
+            @click="closeSaveMenuAndEmit('save')"
+          >
+            {{ $t('main.header.save') }}
+          </LgvButton>
+          <LgvButton
+            v-if="!$route.path.endsWith('/new')"
+            variant="dark"
+            class="save-menu-button"
+            icon="mingcute:copy-2-line"
+            @click="closeSaveMenuAndEmit('copy')"
+          >
+            {{ $t('main.header.copy') }} </LgvButton
+          ><LgvButton
+            variant="dark"
+            class="save-menu-button"
+            icon="material-symbols:texture"
+            @click="closeSaveMenuAndEmit('extract-textures')"
+          >
+            {{ $t('main.header.extract_textures') }}
+          </LgvButton>
+          <LgvButton
+            variant="dark"
+            class="save-menu-button"
+            icon="simple-icons:gltf"
+            @click="closeSaveMenuAndEmit('gltf')"
+          >
+            {{ $t('main.header.gltf') }}
+          </LgvButton>
+        </div>
+      </LgvFloatingWrapper>
     </div>
   </section>
-
-  <!------ BEGIN floating menus ------>
-  <Teleport to="body">
-    <div id="randomizer-menu" ref="randomMenu" class="floating" :style="randomFloating.floatingStyles.value">
-      <div class="floating-content">
-        <label for="random-seed">Seed</label>
-        <input id="random-seed" v-model="MathUtils.PRNG_SEED.value" type="text" />
-      </div>
-      <div class="floating-actions">
-        <LgvButton class="sm" icon="tabler:seeding" @click="MathUtils.regenerateSeed()">
-          {{ $t('editor.$action_reseed') }}
-        </LgvButton>
-        <LgvButton class="sm success" icon="mingcute:shuffle-2-fill" @click="$emit('random')">
-          {{ $t('editor.$action_random') }}
-        </LgvButton>
-      </div>
-    </div>
-  </Teleport>
-
-  <Teleport to="body">
-    <div id="save-menu" ref="saveMenu" class="floating" :style="saveFloating.floatingStyles.value">
-      <LgvButton
-        variant="dark"
-        class="save-menu-button"
-        icon="mingcute:save-2-line"
-        @click="closeSaveMenuAndEmit('save')"
-      >
-        {{ $t('main.header.save') }}
-      </LgvButton>
-      <LgvButton
-        v-if="!$route.path.endsWith('/new')"
-        variant="dark"
-        class="save-menu-button"
-        icon="mingcute:copy-2-line"
-        @click="closeSaveMenuAndEmit('copy')"
-      >
-        {{ $t('main.header.copy') }} </LgvButton
-      ><LgvButton
-        variant="dark"
-        class="save-menu-button"
-        icon="material-symbols:texture"
-        @click="closeSaveMenuAndEmit('extract-textures')"
-      >
-        {{ $t('main.header.extract_textures') }}
-      </LgvButton>
-      <LgvButton variant="dark" class="save-menu-button" icon="simple-icons:gltf" @click="closeSaveMenuAndEmit('gltf')">
-        {{ $t('main.header.gltf') }}
-      </LgvButton>
-    </div>
-  </Teleport>
-
-  <!------ END floating menus ------>
   <AppResetConfirmDialog ref="resetDialog" @confirm="$emit('reset')" />
 </template>
 
@@ -127,40 +146,24 @@
 import AppHeaderNavigation from '@components/global/AppHeaderNavigation.vue';
 import { EDITOR_STATE } from '@core/editor/state/editor.state';
 import * as MathUtils from '@core/utils/math-utils';
-import { autoUpdate, offset, useFloating, type UseFloatingReturn } from '@floating-ui/vue';
+import { offset } from '@floating-ui/vue';
 import LgvButton from '@lib/components/base/LgvButton.vue';
-import { useEventListener } from '@vueuse/core';
-import { onMounted, ref, useTemplateRef, type Ref } from 'vue';
+import LgvFloatingWrapper from '@lib/components/floating/LgvFloatingWrapper.vue';
+import { onMounted, ref, type Ref } from 'vue';
 import { idb } from '@/dexie.config.ts';
 import AppResetConfirmDialog from './dialogs/ResetConfirmDialog.vue';
 
 // floating-ui start
+const isLayoutMenuOpen: Ref<boolean> = ref(false);
 const isRandomMenuOpen: Ref<boolean> = ref(false);
-const randomMenuTrigger = useTemplateRef<InstanceType<typeof LgvButton>>('randomMenuTrigger');
-const randomMenu = useTemplateRef('randomMenu');
-const randomFloating: UseFloatingReturn = useFloating(randomMenuTrigger, randomMenu, {
-  whileElementsMounted: autoUpdate,
-  placement: 'bottom-end',
-  middleware: [offset(8)],
-});
-
 const isSaveMenuOpen: Ref<boolean> = ref(false);
-const saveMenuTrigger = useTemplateRef<InstanceType<typeof LgvButton>>('saveMenuTrigger');
-const saveMenu = useTemplateRef('saveMenu');
-const saveFloating: UseFloatingReturn = useFloating(saveMenuTrigger, saveMenu, {
-  whileElementsMounted: autoUpdate,
-  placement: 'bottom-end',
-  middleware: [offset(8)],
-});
 // floating-ui end
 
 const inspectorSide: Ref<'left' | 'right'> = ref('left');
 const inspectorOrdering: Ref<'standard' | 'flipped'> = ref('standard');
-const editMode: Ref<boolean> = ref(false);
+const planetNameEditMode: Ref<boolean> = ref(false);
 const planetNameInput: Ref<HTMLInputElement | null> = ref(null);
 const resetDialog: Ref<{ open: () => void } | null> = ref(null);
-
-useEventListener(window, 'click', onWindowClick);
 
 const $emit = defineEmits([
   'inspector-side-change',
@@ -180,22 +183,8 @@ onMounted(async () => {
   inspectorOrdering.value = settings!.inspectorOrdering || 'standard';
 });
 
-function onWindowClick(evt: MouseEvent) {
-  if ((evt.target as HTMLElement).id === randomMenuTrigger.value!.$el.id) {
-    toggleRandomMenu();
-  } else if (!randomMenu.value?.contains(evt.target as Node)) {
-    toggleRandomMenu(false);
-  }
-
-  if ((evt.target as HTMLElement).id === saveMenuTrigger.value!.$el.id) {
-    toggleSaveMenu();
-  } else if (!saveMenu.value?.contains(evt.target as Node)) {
-    toggleSaveMenu(false);
-  }
-}
-
 function closeSaveMenuAndEmit(evt: 'rename' | 'reset' | 'save' | 'copy' | 'extract-textures' | 'gltf' | 'random') {
-  toggleSaveMenu(false);
+  isSaveMenuOpen.value = false;
   $emit(evt);
 }
 
@@ -209,31 +198,11 @@ function toggleInspectorOrdering() {
 }
 
 function toggleEditMode() {
-  editMode.value = !editMode.value;
-  if (editMode.value) {
+  planetNameEditMode.value = !planetNameEditMode.value;
+  if (planetNameEditMode.value) {
     setTimeout(() => planetNameInput.value?.focus());
   } else {
     $emit('rename');
-  }
-}
-
-function toggleRandomMenu(override?: boolean) {
-  if (override !== undefined) {
-    randomMenu.value!.style.visibility = override ? 'visible' : 'hidden';
-    isRandomMenuOpen.value = override;
-  } else {
-    randomMenu.value!.style.visibility = randomMenu.value!.style.visibility === 'visible' ? 'hidden' : 'visible';
-    isRandomMenuOpen.value = randomMenu.value!.style.visibility === 'visible';
-  }
-}
-
-function toggleSaveMenu(override?: boolean) {
-  if (override !== undefined) {
-    saveMenu.value!.style.visibility = override ? 'visible' : 'hidden';
-    isSaveMenuOpen.value = override;
-  } else {
-    saveMenu.value!.style.visibility = saveMenu.value!.style.visibility === 'visible' ? 'hidden' : 'visible';
-    isSaveMenuOpen.value = saveMenu.value!.style.visibility === 'visible';
   }
 }
 </script>
@@ -254,7 +223,7 @@ function toggleSaveMenu(override?: boolean) {
   #editor-header-link-codex {
     border-right: var(--lg-var-border-width) solid var(--lg-accent);
   }
-  #editor-header-positioning {
+  #editor-header-actions-left {
     padding: 0 0.5rem;
     border-right: var(--lg-var-border-width) solid var(--lg-accent);
     display: flex;
@@ -284,12 +253,16 @@ function toggleSaveMenu(override?: boolean) {
       max-width: 24ch;
     }
   }
-  #editor-header-actions {
+  #editor-header-actions-right {
     padding: 0 0.5rem;
     display: flex;
     border-left: var(--lg-var-border-width) solid var(--lg-accent);
     justify-self: flex-end;
   }
+}
+#layout-menu {
+  display: flex;
+  flex-direction: row;
 }
 #randomizer-menu {
   z-index: 10;
@@ -300,6 +273,17 @@ function toggleSaveMenu(override?: boolean) {
   flex-direction: column;
   justify-content: center;
   gap: 0.5rem;
+
+  .seed-input {
+    display: flex;
+    input {
+      flex: 1;
+    }
+  }
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+  }
 }
 #save-menu {
   z-index: 10;
@@ -307,7 +291,11 @@ function toggleSaveMenu(override?: boolean) {
 
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+
+  button {
+    border: none;
+    justify-content: flex-start;
+  }
 }
 
 @media screen and (max-width: 767px) {

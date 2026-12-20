@@ -41,11 +41,12 @@
 </template>
 
 <script setup lang="ts">
+import type { OpenToastUIEvent } from '@core/composables/ui-event.types.ts';
 import type { LgvDialogExposes } from '@lib/components/base/LgvDialog.types.ts';
 import AppToastBar from '@components/global/AppToastBar.vue';
 import ExtraSpecialDayElement from '@components/global/extras/ExtraSpecialDayElement.vue';
 import { initGraphicsCapabilities } from '@core/capabilities/capabilities.ts';
-import { UIEventBus } from '@core/ui-event-bus.ts';
+import { useUIEventEmitter } from '@core/composables/ui-event.composable.ts';
 import LgvButton from '@lib/components/base/LgvButton.vue';
 import LgvFooter from '@lib/components/base/LgvFooter.vue';
 import LgvLink from '@lib/components/base/LgvLink.vue';
@@ -79,6 +80,8 @@ const settingsDialog: Ref<{ open: () => void; close: () => void } | null> = ref(
 
 const keybinds: Ref<IDBKeyBinding[]> = ref([]);
 const settings: Ref<IDBSettings | undefined> = ref(undefined);
+
+const toastEventEmitter = useUIEventEmitter<OpenToastUIEvent>('toast');
 
 onMounted(async () => {
   // init graphics capabilities
@@ -133,14 +136,26 @@ async function disableInitDialog() {
 
 async function enablePersistence() {
   if (!navigator.storage) {
-    UIEventBus.sendToastEvent('warn', 'toast.storage_failure_none', 3000);
+    toastEventEmitter.emit({
+      type: 'warn',
+      translationKey: 'toast.storage_failure_none',
+      timeoutMillis: 3000,
+    });
     return;
   }
   const enabled = await navigator.storage.persist();
   if (enabled) {
-    UIEventBus.sendToastEvent('success', 'toast.storage_success', 3000);
+    toastEventEmitter.emit({
+      type: 'success',
+      translationKey: 'toast.storage_success',
+      timeoutMillis: 3000,
+    });
   } else {
-    UIEventBus.sendToastEvent('warn', 'toast.storage_failure_rules', 3000);
+    toastEventEmitter.emit({
+      type: 'warn',
+      translationKey: 'toast.storage_failure_rules',
+      timeoutMillis: 3000,
+    });
   }
 }
 </script>

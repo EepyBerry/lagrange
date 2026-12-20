@@ -1,6 +1,6 @@
-import type { DataEventPayloadTypeMap } from '@core/editor/event/data-event.types.ts';
+import type { DataEventPayloadTypeMap } from '@core/editor/messaging/data-event.types.ts';
 import type { NodeMaterial } from 'three/webgpu';
-import { DataEventEndpoint } from '@core/editor/event/data-event-endpoint.ts';
+import { DataEventEndpoint } from '@core/editor/messaging/data-event-endpoint.ts';
 
 export abstract class TSLMaterial<MatType extends NodeMaterial, UniformType extends object> {
   public uniforms!: UniformType;

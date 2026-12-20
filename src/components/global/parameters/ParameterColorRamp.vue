@@ -5,73 +5,64 @@
   <div class="color-ramp-header">
     <div ref="htmlColorRamp" class="color-ramp" @click="togglePanel">
       <template v-for="step of lgColorRamp?.steps" :key="step.id">
-        <span
-          ref="htmlColorSteps"
-          class="color-step"
-          :style="{
-            left: `${step.factor * 100}%`,
-          }"
-        >
-        </span>
+        <span ref="htmlColorSteps" class="color-step" :style="{ left: `${step.factor * 100}%` }"> </span>
       </template>
       <div v-show="mode === 'rgba'" ref="htmlAlphaRamp" class="alpha-indicator__ramp" />
     </div>
     <LgvButton
       variant="dark"
       class="sm"
-      :icon="panelOpen ? 'mingcute:down-fill' : 'mingcute:right-fill'"
+      :icon="isColorRampTableOpen ? 'mingcute:down-fill' : 'mingcute:right-fill'"
       :a11y-label="$t('a11y.action_edit_ramp')"
       @click="togglePanel"
     />
   </div>
-  <table v-show="panelOpen" class="color-ramp-table">
-    <template v-for="step of lgColorRamp?.steps" :key="step.id">
-      <tr>
-        <td class="action">
-          <LgvButton
-            v-if="mode !== 'opacity'"
-            variant="icon"
-            class="sm warn"
-            icon="mingcute:delete-2-line"
-            :disabled="pickerIdOpen === step.id || (lgColorRamp?.steps.length ?? 0) <= 1"
-            :a11y-label="$t('a11y.action_open_colorpanel')"
-            @click="removeStep(step.id)"
+  <!-- color ramp elements -->
+  <table v-show="isColorRampTableOpen" class="color-ramp-table">
+    <tr v-for="step of lgColorRamp?.steps" :key="step.id">
+      <td class="action">
+        <LgvButton
+          v-if="mode !== 'opacity'"
+          variant="icon"
+          class="sm warn"
+          icon="mingcute:delete-2-line"
+          :disabled="currentCorrelationId === step.id || (lgColorRamp?.steps.length ?? 0) <= 1"
+          :a11y-label="$t('a11y.action_open_colorpanel')"
+          @click="removeStep(step.id)"
+        />
+      </td>
+      <td>
+        <div class="factor-wrapper">
+          <span></span>
+          <InputSliderElement
+            :id="step.id"
+            ref="htmlFactorInputs"
+            v-model="step.factor"
+            class="wrapper-input"
+            :min="0"
+            :max="1"
+            :step="0.001"
+            :aria-label="$t('a11y.editor_generic_input')"
+            @input="updateStepFactor(step.id, $event)"
           />
-        </td>
-        <td>
-          <div class="factor-wrapper">
-            <span></span>
-            <InputSliderElement
-              :id="step.id"
-              ref="htmlFactorInputs"
-              v-model="step.factor"
-              class="wrapper-input"
-              :min="0"
-              :max="1"
-              :step="0.001"
-              :aria-label="$t('a11y.editor_generic_input')"
-              @input="updateStepFactor(step.id, $event)"
-            />
-          </div>
-        </td>
-        <td>
-          <div class="color-wrapper" :ref="(el) => (stepAnchorRefs[step.id] = el as HTMLElement)">
-            <LgvButton
-              class="action-edit-color sm"
-              :style="{ backgroundColor: `#${step.color.getHexString()}` }"
-              @click="togglePicker(step.id)"
-            >
-              <iconify-icon class="action-edit-color__icon" icon="mingucte:edit-2-line" width="1rem" />
-              <div
-                v-show="mode === 'rgba'"
-                class="alpha-indicator__color"
-                :style="{ background: alphaToGrayscale(step.alpha, true) }"
-              ></div>
-            </LgvButton>
-          </div>
-        </td>
-      </tr>
-    </template>
+        </div>
+      </td>
+      <td>
+        <LgvButton
+          :id="step.id"
+          ref="stepAnchorRef"
+          class="action-edit-color sm"
+          :style="{ backgroundColor: `#${step.color.getHexString()}` }"
+          @click="openColorPicker(step.id)"
+        >
+          <div
+            v-show="mode === 'rgba'"
+            class="alpha-indicator__color"
+            :style="{ background: alphaToGrayscale(step.alpha, true) }"
+          />
+        </LgvButton>
+      </td>
+    </tr>
     <tr v-if="['rgb', 'rgba'].includes(mode ?? 'rgb')">
       <td colspan="4">
         <div class="add-step">
@@ -85,119 +76,80 @@
       </td>
     </tr>
   </table>
-
-  <!------ floating elements ------>
-  <Teleport to="body">
-    <div v-if="pickerIdOpen !== null" ref="floatingColorPicker" class="floating color-picker" :style="floatingStyles">
-      <ColorPicker
-        :key="pickerIdOpen"
-        default-format="hex"
-        :alpha-channel="mode === 'rgba' ? 'show' : 'hide'"
-        :color="pickerIdInitColor"
-        @color-change="updateCurrentStepColor($event)"
-      >
-        <template #hue-range-input-label>
-          <span class="a11y--visually-hidden"></span>
-        </template>
-        <template #alpha-range-input-label>
-          <span class="a11y--visually-hidden"></span>
-        </template>
-      </ColorPicker>
-    </div>
-  </Teleport>
 </template>
 
 <script setup lang="ts">
+import type { ColorPickedUIEvent, OpenColorPickerUIEvent } from '@core/composables/ui-event.types.ts';
 import InputSliderElement from '@components/global/elements/InputSliderElement.vue';
-import { ColorRamp, type ColorRampStep } from '@core/models/planet/color-ramp.model.ts';
+import { useUIEventEmitter, useUIEventListener } from '@core/composables/ui-event.composable.ts';
+import { EDITOR_STATE } from '@core/editor/state/editor.state.ts';
+import { ColorRamp } from '@core/models/planet/color-ramp.model.ts';
 import { alphaToGrayscale, colorRampToStyle } from '@core/utils/render-utils';
-import { autoUpdate, offset, shift, useFloating } from '@floating-ui/vue';
 import LgvButton from '@lib/components/base/LgvButton.vue';
-import { onClickOutside, useEventListener } from '@vueuse/core';
-import { onMounted, onUnmounted, ref, useTemplateRef, watch, type Ref } from 'vue';
-import { ColorPicker, type ColorChangeDetail } from 'vue-accessible-color-picker';
+import { onMounted, ref, useTemplateRef, watch, type Ref, type ComponentPublicInstance } from 'vue';
 
 const lgColorRamp = defineModel<ColorRamp>();
-
-const htmlAlphaRamp: Ref<HTMLElement | null> = ref(null);
-const htmlColorRamp: Ref<HTMLElement | null> = ref(null);
-
-const panelOpen = ref(false);
-const pickerIdOpen: Ref<string | null> = ref(null);
-const pickerIdInitColor = ref('');
-
-const floatingColorPicker = useTemplateRef('floatingColorPicker');
-const anchorRef = ref<HTMLElement | null>(null);
-const stepAnchorRefs = ref<Record<string, HTMLElement | null>>({});
-
-const { floatingStyles } = useFloating(anchorRef, floatingColorPicker, {
-  whileElementsMounted: autoUpdate,
-  placement: 'right-end',
-  middleware: [offset(8), shift()],
-});
 const $props = defineProps<{ mode?: 'rgb' | 'rgba' | 'opacity' }>();
 
-useEventListener(window, 'keydown', onKeydown);
-onClickOutside(floatingColorPicker, () => closePicker(), { ignore: ['.color-wrapper'] });
+const htmlColorRamp = useTemplateRef<HTMLElement>('htmlColorRamp');
+const htmlAlphaRamp = useTemplateRef<HTMLElement>('htmlAlphaRamp');
+const stepAnchors = useTemplateRef<ComponentPublicInstance[]>('stepAnchorRef');
+
+const isColorRampTableOpen = ref(false);
+const currentAnchorRef = ref<HTMLElement | undefined>(undefined);
+const currentCorrelationId: Ref<string> = ref('');
+
+const colorPickerEmitter = useUIEventEmitter<OpenColorPickerUIEvent>('color-picker');
+useUIEventListener<ColorPickedUIEvent>('color-picked', correlateAndSetColor);
 
 onMounted(() => updateRamp());
-onUnmounted(() => {
-  if (pickerIdOpen.value !== null) {
-    closePicker();
-  }
-});
-
 watch(
   () => lgColorRamp.value?.hash,
   () => updateRamp(),
 );
 
-function onKeydown(evt: KeyboardEvent) {
-  if (evt.key === 'Escape' && pickerIdOpen.value !== null) {
-    closePicker();
-  }
-}
-
 function updateRamp() {
-  if (!lgColorRamp.value) {
-    return;
-  }
+  if (!lgColorRamp.value) return;
   const rampStyle = colorRampToStyle(lgColorRamp.value!);
   htmlColorRamp.value!.style.background = rampStyle.color;
   htmlAlphaRamp.value!.style.background = rampStyle.alpha;
 }
 
 function togglePanel(): void {
-  panelOpen.value = !panelOpen.value;
-  if (!panelOpen.value) {
-    closePicker();
-  }
+  isColorRampTableOpen.value = !isColorRampTableOpen.value;
 }
 
-function togglePicker(id: string): void {
-  if (pickerIdOpen.value === id) {
-    closePicker();
-  } else {
-    pickerIdOpen.value = id;
-    anchorRef.value = stepAnchorRefs.value[id] ?? null;
-    const step = lgColorRamp.value!.getStep(id);
-    const rgb = step.color.getHexString();
-    const a = alphaToGrayscale(step.alpha);
-    pickerIdInitColor.value = `#${rgb}${$props.mode === 'rgba' ? a : ''}`;
-  }
+function openColorPicker(stepId: string) {
+  const step = lgColorRamp.value!.getStep(stepId);
+  if (!step) return;
+
+  currentAnchorRef.value = stepAnchors.value!.find((el) => el.$el.id === stepId)?.$el ?? undefined;
+  currentCorrelationId.value = step.id;
+
+  const panelPlacementX = EDITOR_STATE.value.inspectorSide === 'left' ? 'right' : 'left';
+  const panelPlacementY = EDITOR_STATE.value.inspectorOrdering === 'standard' ? 'end' : 'start';
+  colorPickerEmitter.emit({
+    correlationId: stepId,
+    alphaChannel: $props.mode === 'rgba' ? 'show' : 'hide', // 'opacity' mode is RGB-only
+    anchor: currentAnchorRef.value!,
+    initColor: step.color,
+    placement: `${panelPlacementX}-${panelPlacementY}`,
+  });
 }
 
-function closePicker(): void {
-  if (pickerIdOpen.value !== null) {
-    pickerIdOpen.value = null;
-    anchorRef.value = null;
-  }
+function correlateAndSetColor(evt: ColorPickedUIEvent) {
+  if (evt.correlationId !== currentCorrelationId.value) return;
+  const step = lgColorRamp.value!.getStep(currentCorrelationId.value);
+
+  const hex = evt.colorChangeDetail.color.toString({ format: 'hex', collapse: false, alpha: false });
+  const alpha = $props.mode === 'rgba' ? Number.parseFloat(evt.colorChangeDetail.color.alpha.toFixed(2)) : 1;
+  lgColorRamp.value?.updateStep(step.id, { color: hex, alpha });
+  updateRamp();
 }
 
 // Step operations
 
 function sortSteps() {
-  closePicker();
   lgColorRamp.value?.sortSteps();
   setTimeout(updateRamp, 20);
 }
@@ -207,37 +159,18 @@ function addStep() {
   setTimeout(updateRamp, 20);
 }
 
+function removeStep(id: string) {
+  if ((lgColorRamp.value?.steps.length ?? 0) <= 1) return;
+  lgColorRamp.value?.removeStep(id);
+  updateRamp();
+}
+
 function updateStepFactor(id: string, e: Event) {
   const htmlInput = e.target as HTMLInputElement;
   if (Number.isNaN(htmlInput.valueAsNumber)) {
     return;
   }
   lgColorRamp.value?.updateStep(id, { factor: htmlInput.valueAsNumber });
-  updateRamp();
-}
-
-function updateCurrentStepColor(detail: ColorChangeDetail) {
-  if (!pickerIdOpen.value) return;
-  const step = lgColorRamp.value?.getStep(pickerIdOpen.value);
-  if (!step) return;
-  updateStepColor(step, detail);
-}
-
-function updateStepColor(step: ColorRampStep, detail: ColorChangeDetail) {
-  const hex = detail.color.toString({ format: 'hex', collapse: false, alpha: false });
-  const alpha = $props.mode === 'rgba' ? Number.parseFloat(detail.color.alpha.toFixed(2)) : 1;
-  lgColorRamp.value?.updateStep(step.id, { color: hex, alpha });
-  updateRamp();
-}
-
-function removeStep(id: string) {
-  if ((lgColorRamp.value?.steps.length ?? 0) <= 1) {
-    return;
-  }
-  if (pickerIdOpen.value === id) {
-    closePicker();
-  }
-  lgColorRamp.value?.removeStep(id);
   updateRamp();
 }
 </script>

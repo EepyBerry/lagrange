@@ -1,6 +1,6 @@
-import type { DataEventPayloadTypeMap } from '@core/editor/event/data-event.types.ts';
+import type { DataEventPayloadTypeMap } from '@core/editor/messaging/data-event.types.ts';
 import type PlanetData from '@core/models/planet/planet-data.model.ts';
-import { DataEventEndpoint } from '@core/editor/event/data-event-endpoint.ts';
+import { DataEventEndpoint } from '@core/editor/messaging/data-event-endpoint.ts';
 import { EDITOR_WORKERS } from '@core/editor/state/editor.state.ts';
 import { TEXTURE_SIZES } from '@core/globals.ts';
 import { WorkerBoundDataTexture } from '@core/utils/texture/worker-bound-data-texture.ts';
