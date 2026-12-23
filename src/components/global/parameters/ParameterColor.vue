@@ -20,6 +20,7 @@ import { Color } from 'three';
 import { useTemplateRef } from 'vue';
 
 const lgColor = defineModel<Color>();
+const $emit = defineEmits(['update:modelValue']);
 
 const correlationId: string = nanoid();
 const anchorRef = useTemplateRef<HTMLButtonElement>('anchorRef');
@@ -41,11 +42,10 @@ function openColorPicker() {
 
 function correlateAndSetColor(evt: ColorPickedUIEvent) {
   if (evt.correlationId !== correlationId) return;
-  lgColor.value?.setRGB(
-    evt.colorChangeDetail.color.r ?? 0,
-    evt.colorChangeDetail.color.g ?? 0,
-    evt.colorChangeDetail.color.b ?? 0,
-  );
+  const hex = evt.colorChangeDetail.color.toString({ format: 'hex', collapse: false, alpha: false });
+  lgColor.value?.set(hex);
+  // note: changing the components doesn't trigger an update event, so we fire it manually
+  $emit('update:modelValue', lgColor.value);
 }
 </script>
 
