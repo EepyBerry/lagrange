@@ -33,6 +33,10 @@
     </template>
   </LgvResizableHContainer>
 
+  <!-- floating elements -->
+  <FloatingColorPicker />
+
+  <!-- dialogs -->
   <EditorInitErrorDialog ref="editorErrorDialogRef" @close="handleEditorInitError" />
   <WarnSaveDialog ref="warnSaveDialogRef" @save-confirm="saveAndRedirectToCodex" @confirm="redirectToCodex" />
   <ExportProgressDialog ref="exportProgressDialogRef" />
@@ -42,6 +46,7 @@
 import type { EditorInitErrorDialogExposes } from '@components/editor/dialogs/EditorInitErrorDialog.types.ts';
 import type { ExportProgressDialogExposes } from '@components/editor/dialogs/ExportProgressDialog.types.ts';
 import type { WarnSaveDialogExposes } from '@components/editor/dialogs/WarnSaveDialog.types.ts';
+import type { OpenToastUIEvent } from '@core/composables/ui-event.types.ts';
 import type { EditorBackendType } from '@core/types.ts';
 import EditorInitErrorDialog from '@components/editor/dialogs/EditorInitErrorDialog.vue';
 import ExportProgressDialog from '@components/editor/dialogs/ExportProgressDialog.vue';
@@ -49,9 +54,11 @@ import WarnSaveDialog from '@components/editor/dialogs/WarnSaveDialog.vue';
 import EditorHeader from '@components/editor/EditorHeader.vue';
 import EditorInspector from '@components/editor/inspector/EditorInspector.vue';
 import OverlayLoader from '@components/global/elements/OverlayLoader.vue';
+import FloatingColorPicker from '@components/global/floating/FloatingColorPicker.vue';
 import SVGGizmoBorderNotch from '@components/global/svg/SVGGizmoBorderNotch.vue';
 import SVGGizmoPlanetEdition from '@components/global/svg/SVGGizmoPlanetEdition.vue';
 import { getGraphicsCapabilities } from '@core/capabilities/capabilities.ts';
+import { useUIEventEmitter } from '@core/composables/ui-event.composable.ts';
 import {
   bootstrapEditor,
   dollyCamera,
@@ -70,7 +77,6 @@ import { EDITOR_STATE, EditorStatusCode } from '@core/editor/state/editor.state'
 import PlanetData from '@core/models/planet/planet-data.model.ts';
 import { resetPlanetData } from '@core/models/planet/planet-data.utils.ts';
 import * as DexieService from '@core/services/dexie.service';
-import { UIEventBus } from '@core/ui-event-bus.ts';
 import { regeneratePRNGIfNecessary } from '@core/utils/math-utils';
 import LgvResizableHContainer from '@lib/components/layout/LgvResizableHContainer.vue';
 import { useHead } from '@unhead/vue';
@@ -116,6 +122,8 @@ useResizeObserver(threeCanvasWrapper, (entries) => {
 useEventListener(window, 'keydown', onWindowKeydown);
 useEventListener(window, 'beforeunload', onWindowBeforeUnload);
 
+const toastEventEmitter = useUIEventEmitter<OpenToastUIEvent>('toast');
+
 onMounted(initView);
 onUnmounted(() => {
   if (!loadedCorrectly) return;
@@ -133,6 +141,8 @@ async function initView() {
   // Set editor side immediately
   inspectorSide.value = settings!.inspectorSide;
   inspectorOrdering.value = settings!.inspectorOrdering;
+  EDITOR_STATE.value.inspectorSide = settings!.inspectorSide;
+  EDITOR_STATE.value.inspectorOrdering = settings!.inspectorOrdering;
 
   // Initialise with selected rendering backend (WebGL2/WebGPU)
   if (settings!.renderingBackend === 'webgpu') {
@@ -324,9 +334,17 @@ async function savePlanet(asCopy: boolean = false) {
   showSpinner.value = false;
   router.replace(`/planet-editor/${idbData.id}`);
   if (previewDataString.length > 0) {
-    UIEventBus.sendToastEvent('success', 'toast.save_success', 3000);
+    toastEventEmitter.emit({
+      type: 'success',
+      translationKey: 'toast.save_success',
+      timeoutMillis: 3000,
+    });
   } else {
-    UIEventBus.sendToastEvent('warn', 'toast.save_partial_no_preview', 3000);
+    toastEventEmitter.emit({
+      type: 'warn',
+      translationKey: 'toast.save_partial_no_preview',
+      timeoutMillis: 3000,
+    });
   }
 }
 

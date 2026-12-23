@@ -1,7 +1,9 @@
 import type { ExportProgressDialogExposes } from '@components/editor/dialogs/ExportProgressDialog.types.ts';
-import type { DataEventPayloadTypeMap } from '@core/editor/event/data-event.types.ts';
+import type { OpenToastUIEvent } from '@core/composables/ui-event.types.ts';
+import type { DataEventPayloadTypeMap } from '@core/editor/messaging/data-event.types.ts';
 import type { BakingWorkerOutput } from '@core/editor/workers/baking.worker.ts';
-import { DataEventEndpoint } from '@core/editor/event/data-event-endpoint.ts';
+import { useUIEventEmitter } from '@core/composables/ui-event.composable.ts';
+import { DataEventEndpoint } from '@core/editor/messaging/data-event-endpoint.ts';
 import { EDITOR_SCENE_DATA, EDITOR_STATE, EDITOR_WORKERS, EditorStatusCode } from '@core/editor/state/editor.state.ts';
 import { BakingWorkerInterface } from '@core/editor/workers/baking.worker-interface.ts';
 import { TextureWorkerInterface } from '@core/editor/workers/texture.worker-interface.ts';
@@ -16,7 +18,6 @@ import * as TextureHelper from '@core/helpers/texture.helper.ts';
 import { getLogMessage, LogMessage } from '@core/messages.ts';
 import { randomizePlanetData, resetPlanetData } from '@core/models/planet/planet-data.utils.ts';
 import { EditorSceneCreationMode, type EditorSceneData } from '@core/types.ts';
-import { UIEventBus } from '@core/ui-event-bus.ts';
 import {
   type BakedData,
   type ExportBlobs,
@@ -41,6 +42,8 @@ const gltfExporter = new GLTFExporter();
 const dataEventEndpoint: DataEventEndpoint<keyof DataEventPayloadTypeMap> = new DataEventEndpoint<
   keyof DataEventPayloadTypeMap
 >('endpoint-service');
+
+const toastEventEmitter = useUIEventEmitter<OpenToastUIEvent>('toast');
 
 // ------------------------------------------------------------------------------------------------ //
 //                                             DEBUGGING                                            //
@@ -274,6 +277,7 @@ export async function setInspectorSide(side: 'left' | 'right') {
   if (settings) {
     settings.inspectorSide = side;
     await idb.settings.update(settings.id, { ...settings, inspectorSide: side });
+    EDITOR_STATE.value.inspectorSide = side;
   }
 }
 export async function setInspectorOrdering(ordering: 'standard' | 'flipped') {
@@ -281,6 +285,7 @@ export async function setInspectorOrdering(ordering: 'standard' | 'flipped') {
   if (settings) {
     settings.inspectorOrdering = ordering;
     await idb.settings.update(settings.id, { ...settings, inspectorOrdering: ordering });
+    EDITOR_STATE.value.inspectorOrdering = settings!.inspectorOrdering;
   }
 }
 
@@ -315,7 +320,7 @@ export async function takePlanetScreenshot() {
     );
   } catch (err) {
     console.error('<Lagrange> Could not export screenshot!', err);
-    UIEventBus.sendToastEvent('warn', 'toast.screenshot_failure', 3000);
+    toastEventEmitter.emit({ type: 'warn', translationKey: 'toast.screenshot_failure', timeoutMillis: 3000 });
   }
 }
 

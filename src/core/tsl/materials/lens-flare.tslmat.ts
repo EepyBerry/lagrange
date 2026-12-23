@@ -1,6 +1,6 @@
-import type { DataEventPayloadTypeMap } from '@core/editor/event/data-event.types.ts';
+import type { DataEventPayloadTypeMap } from '@core/editor/messaging/data-event.types.ts';
 import type { Color, Vector3 } from 'three';
-import { DataEventEndpoint } from '@core/editor/event/data-event-endpoint.ts';
+import { DataEventEndpoint } from '@core/editor/messaging/data-event-endpoint.ts';
 import { float, Fn, If, Loop, positionGeometry, pow, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { AdditiveBlending, Node, NodeMaterial, UniformNode, Vector2 } from 'three/webgpu';
 import { circle, lensFlare, rndf } from '../features/lens-flare';

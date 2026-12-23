@@ -49,20 +49,21 @@
 <script setup lang="ts">
 import type { DeleteConfirmDialogExposes } from '@components/codex/dialogs/DeleteConfirmDialog.types.ts';
 import type { PlanetInfoDialogExposes } from '@components/codex/dialogs/PlanetInfoDialog.types.ts';
+import type { OpenToastUIEvent } from '@core/composables/ui-event.types.ts';
 import CodexHeader from '@components/codex/CodexHeader.vue';
 import OverlayLoader from '@components/global/elements/OverlayLoader.vue';
 import SVGGizmoBorderNotch from '@components/global/svg/SVGGizmoBorderNotch.vue';
 import SvgGizmoBorderNotchFilled from '@components/global/svg/SVGGizmoBorderNotchFilled.vue';
+import { useUIEventEmitter, useUIEventListener } from '@core/composables/ui-event.composable.ts';
 import { EXTRAS_METAL_SLUG_MODE } from '@core/extras';
 import { readFileData } from '@core/helpers/import.helper';
 import PlanetData from '@core/models/planet/planet-data.model.ts';
-import { UIEventBus } from '@core/ui-event-bus.ts';
 import { useHead } from '@unhead/vue';
 import { saveAs } from 'file-saver';
 import JSZip from 'jszip';
 import { nanoid } from 'nanoid';
 import * as pako from 'pako';
-import { defineAsyncComponent, onMounted, ref, useTemplateRef, watch, type Ref } from 'vue';
+import { defineAsyncComponent, onMounted, ref, useTemplateRef, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PlanetCardElement from '@/components/codex/elements/PlanetCardElement.vue';
 import { idb, type IDBPlanet } from '@/dexie.config';
@@ -79,16 +80,15 @@ const ready: Ref<boolean> = ref(false);
 const planets: Ref<IDBPlanet[]> = ref([]);
 const i18n = useI18n();
 
+const toastEventEmitter = useUIEventEmitter<OpenToastUIEvent>('toast');
+useUIEventListener<void>('data-clear', loadPlanets);
+
 useHead({
   title: i18n.t('codex.$title') + ' · ' + i18n.t('main.$title'),
   meta: [{ name: 'description', content: 'Planet editor' }],
 });
 
 onMounted(async () => await loadPlanets());
-watch(
-  () => UIEventBus.clearEvent.value,
-  async () => await loadPlanets(),
-);
 
 async function loadPlanets() {
   ready.value = false;
@@ -130,7 +130,11 @@ async function importPlanetFile(event: Event) {
     const newPlanets: PromiseSettledResult<IDBPlanet>[] = await Promise.allSettled(readPromises);
     const rejectedFiles = newPlanets.filter((p) => p.status === 'rejected');
     if (rejectedFiles.length === newPlanets.length) {
-      UIEventBus.sendToastEvent('warn', 'toast.import_failure', 3000);
+      toastEventEmitter.emit({
+        type: 'warn',
+        translationKey: 'toast.import_failure',
+        timeoutMillis: 3000,
+      });
       return;
     }
 
@@ -141,13 +145,25 @@ async function importPlanetFile(event: Event) {
         .map((np) => ({ ...np, id: nanoid(), timestamp: Date.now(), version: np.version ?? '1' })),
     );
     if (allAdded && rejectedFiles.length === 0) {
-      UIEventBus.sendToastEvent('success', 'toast.import_success', 3000);
+      toastEventEmitter.emit({
+        type: 'success',
+        translationKey: 'toast.import_success',
+        timeoutMillis: 3000,
+      });
     } else {
-      UIEventBus.sendToastEvent('warn', 'toast.import_partial', 3000);
+      toastEventEmitter.emit({
+        type: 'warn',
+        translationKey: 'toast.import_partial',
+        timeoutMillis: 3000,
+      });
     }
   } catch (err) {
     console.warn('<Lagrange> Failed to import all planet files', err);
-    UIEventBus.sendToastEvent('warn', 'toast.import_partial', 3000);
+    toastEventEmitter.emit({
+      type: 'warn',
+      translationKey: 'toast.import_partial',
+      timeoutMillis: 3000,
+    });
   } finally {
     await loadPlanets();
     fileInput.value!.value = '';
@@ -187,20 +203,35 @@ async function deleteTargetedPlanet(id: string) {
     await planetCardRefs.value!.find((c) => c!.planet.id === id)?.obliteratePlanet();
     try {
       await idb.planets.delete(id);
-      UIEventBus.sendToastEvent('success', 'toast.extras_obliterate_success', 3000);
-    } catch (err) {
-      console.error(`<Lagrange> Failed to obliterate planet with id ${id}`, err);
-      UIEventBus.sendToastEvent('warn', 'toast.extras_obliterate_failure', 3000);
+      toastEventEmitter.emit({
+        type: 'success',
+        translationKey: 'toast.extras_obliterate_success',
+        timeoutMillis: 3000,
+      });
+    } catch (_) {
+      toastEventEmitter.emit({
+        type: 'warn',
+        translationKey: 'toast.extras_obliterate_failure',
+        timeoutMillis: 3000,
+      });
     } finally {
       await loadPlanets();
     }
   } else {
     try {
       await idb.planets.delete(id);
-      UIEventBus.sendToastEvent('success', 'toast.delete_success', 3000);
+      toastEventEmitter.emit({
+        type: 'warn',
+        translationKey: 'toast.delete_success',
+        timeoutMillis: 3000,
+      });
     } catch (err) {
       console.error(`<Lagrange> Failed to delete planet with id ${id}`, err);
-      UIEventBus.sendToastEvent('warn', 'toast.delete_failure', 3000);
+      toastEventEmitter.emit({
+        type: 'warn',
+        translationKey: 'toast.delete_failure',
+        timeoutMillis: 3000,
+      });
     } finally {
       await loadPlanets();
     }

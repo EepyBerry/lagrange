@@ -9,7 +9,7 @@
     :aria-label="$t('a11y.dialog_planet_info')"
   >
     <template #title>
-      <iconify-icon class="contrast" icon="ph:planet" width="1.5rem" aria-hidden="true" />
+      <iconify-icon class="accent" icon="ph:planet" width="1.5rem" aria-hidden="true" />
       {{ $t('dialog.planet_info.$title') }}
     </template>
     <template #content>

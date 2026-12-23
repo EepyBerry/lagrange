@@ -2,98 +2,50 @@
   <p>
     <slot>ParameterName</slot>
   </p>
-  <div ref="anchorRef" class="color-wrapper">
-    <LgvButton
-      class="action-edit-color sm"
-      :style="{ backgroundColor: `#${lgColor?.getHexString()}` }"
-      @click="togglePanel"
-    ></LgvButton>
-  </div>
-
-  <!------ floating elements ------>
-  <Teleport to="body">
-    <div v-if="pickerOpen" ref="floatingColorPicker" class="floating color-picker" :style="floatingStyles">
-      <ColorPicker
-        alpha-channel="hide"
-        default-format="hex"
-        :visible-formats="['hex']"
-        :color="pickerInitColor"
-        @color-change="setColor($event)"
-      >
-        <template #hue-range-input-label>
-          <span class="a11y--visually-hidden"></span>
-        </template>
-        <template #alpha-range-input-label>
-          <span class="a11y--visually-hidden"></span>
-        </template>
-      </ColorPicker>
-    </div>
-  </Teleport>
+  <LgvButton
+    ref="anchorRef"
+    class="action-edit-color sm"
+    :style="{ backgroundColor: `#${lgColor?.getHexString()}` }"
+    @click="openColorPicker"
+  ></LgvButton>
 </template>
 
 <script setup lang="ts">
-import { autoUpdate, offset, shift, useFloating } from '@floating-ui/vue';
+import type { ColorPickedUIEvent, OpenColorPickerUIEvent } from '@core/composables/ui-event.types.ts';
+import { useUIEventEmitter, useUIEventListener } from '@core/composables/ui-event.composable.ts';
+import { EDITOR_STATE } from '@core/editor/state/editor.state.ts';
 import LgvButton from '@lib/components/base/LgvButton.vue';
-import { onClickOutside, useEventListener } from '@vueuse/core';
+import { nanoid } from 'nanoid';
 import { Color } from 'three';
-import { onMounted, onUnmounted, ref, useTemplateRef } from 'vue';
-import { ColorPicker, type ColorChangeDetail } from 'vue-accessible-color-picker';
+import { useTemplateRef } from 'vue';
 
 const lgColor = defineModel<Color>();
-const pickerInitColor = ref('');
-const pickerOpen = ref(false);
 
-const floatingColorPicker = useTemplateRef('floatingColorPicker');
-const anchorRef = ref<HTMLElement | null>(null);
+const correlationId: string = nanoid();
+const anchorRef = useTemplateRef<HTMLButtonElement>('anchorRef');
 
-const { floatingStyles } = useFloating(anchorRef, floatingColorPicker, {
-  whileElementsMounted: autoUpdate,
-  placement: 'right-end',
-  middleware: [offset(8), shift()],
-});
+const colorPickerEmitter = useUIEventEmitter<OpenColorPickerUIEvent>('color-picker');
+useUIEventListener<ColorPickedUIEvent>('color-picked', correlateAndSetColor);
 
-useEventListener(window, 'keydown', onKeydown);
-onClickOutside(floatingColorPicker, () => closePicker(), { ignore: ['.color-wrapper'] });
-
-onMounted(initPickerColor);
-onUnmounted(() => {
-  if (pickerOpen.value) {
-    closePicker();
-  }
-});
-
-function onKeydown(evt: KeyboardEvent) {
-  if (evt.key === 'Escape' && pickerOpen.value) {
-    closePicker();
-  }
+function openColorPicker() {
+  const panelPlacementX = EDITOR_STATE.value.inspectorSide === 'left' ? 'right' : 'left';
+  const panelPlacementY = EDITOR_STATE.value.inspectorOrdering === 'standard' ? 'end' : 'start';
+  colorPickerEmitter.emit({
+    correlationId: correlationId,
+    alphaChannel: 'hide',
+    anchor: anchorRef.value!,
+    initColor: lgColor.value ?? new Color(0xffffff),
+    placement: `${panelPlacementX}-${panelPlacementY}`,
+  });
 }
 
-function initPickerColor() {
-  pickerInitColor.value = '#' + (lgColor.value?.getHexString() ?? 'ffffff');
-}
-
-function setColor(detail: ColorChangeDetail): void {
-  const hex = detail.color.toString({ format: 'hex', collapse: false, alpha: false });
-  lgColor.value = new Color(hex);
-}
-
-function togglePanel(): void {
-  if (pickerOpen.value) {
-    closePicker();
-  } else {
-    openPicker();
-  }
-}
-
-function openPicker(): void {
-  pickerOpen.value = true;
-  initPickerColor();
-}
-
-function closePicker(): void {
-  if (pickerOpen.value) {
-    pickerOpen.value = false;
-  }
+function correlateAndSetColor(evt: ColorPickedUIEvent) {
+  if (evt.correlationId !== correlationId) return;
+  lgColor.value?.setRGB(
+    evt.colorChangeDetail.color.r ?? 0,
+    evt.colorChangeDetail.color.g ?? 0,
+    evt.colorChangeDetail.color.b ?? 0,
+  );
 }
 </script>
 
@@ -102,25 +54,12 @@ p {
   font-size: 0.875rem;
   font-weight: 500;
 }
-.color-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  height: 100%;
 
-  .action-edit-color {
-    display: inline-flex;
-    align-self: center;
-    border-radius: 2px;
-    border: 1px solid var(--lg-accent);
-    box-shadow: none;
-    cursor: pointer;
-  }
-}
-.floating.color-picker {
-  z-index: 10;
-  visibility: visible;
-  padding: 0;
+button.action-edit-color {
+  width: 100%;
+  border-radius: 2px;
+  border: 1px solid var(--lg-accent);
+  box-shadow: none;
+  cursor: pointer;
 }
 </style>

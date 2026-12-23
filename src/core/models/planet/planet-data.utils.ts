@@ -148,6 +148,7 @@ export function loadPlanetData(target: PlanetData, data?: PrefixedWith<PlanetDat
  * @param target target planet data
  */
 export function randomizePlanetData(target: PlanetData): void {
+  // FIXME: randomization sometimes completely breaks the planet, need to figure out why (redo import/export first?)
   // Lighting
   target.lensFlareEnabled = randomBoolean();
   target.lensFlareGlareIntensity = clampedPRNG(0, 1);

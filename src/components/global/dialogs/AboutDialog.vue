@@ -7,7 +7,7 @@
     :aria-label="$t('a11y.dialog_about')"
   >
     <template #title>
-      <iconify-icon class="contrast" icon="ph:info" width="1.5rem" aria-hidden="true" />
+      <iconify-icon class="accent" icon="ph:info" width="1.5rem" aria-hidden="true" />
       {{ $t('dialog.about.$title') }}
     </template>
     <template #content>

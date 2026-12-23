@@ -1,5 +1,5 @@
-import type { DataEventPayloadTypeMap } from '@core/editor/event/data-event.types.ts';
-import { DataEventEndpoint } from '@core/editor/event/data-event-endpoint.ts';
+import type { DataEventPayloadTypeMap } from '@core/editor/messaging/data-event.types.ts';
+import { DataEventEndpoint } from '@core/editor/messaging/data-event-endpoint.ts';
 import { ColorRamp, ColorRampStep } from '@core/models/planet/color-ramp.model.ts';
 import { DisplacementParameters } from '@core/models/planet/displacement-parameters.model.ts';
 import { BiomeParameters } from '@core/models/planet/features/biome-parameters.model.ts';

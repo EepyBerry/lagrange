@@ -1,4 +1,4 @@
-import type { DataEventEmitOptions } from '@core/editor/event/data-event.types.ts';
+import type { DataEventEmitOptions } from '@core/editor/messaging/data-event.types.ts';
 import { clampedPRNG } from '@core/utils/math-utils.ts';
 import { clamp } from 'three/src/math/MathUtils.js';
 

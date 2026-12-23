@@ -1,7 +1,7 @@
-import type { DataEventPayloadTypeMap } from '@core/editor/event/data-event.types.ts';
+import type { DataEventPayloadTypeMap } from '@core/editor/messaging/data-event.types.ts';
 import type { BaseRenderPipelineIdentifier } from '@core/models/renderpipeline/base-render-pipeline.model.ts';
 import type RenderPipelineData from '@core/models/renderpipeline/render-pipeline-data.model.ts';
-import { DataEventEndpoint } from '@core/editor/event/data-event-endpoint.ts';
+import { DataEventEndpoint } from '@core/editor/messaging/data-event-endpoint.ts';
 import { EDITOR_SCENE_DATA } from '@core/editor/state/editor.state.ts';
 import { Camera, type Scene } from 'three';
 import BloomNode, { bloom } from 'three/addons/tsl/display/BloomNode.js';

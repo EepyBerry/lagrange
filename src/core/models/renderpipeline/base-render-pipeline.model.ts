@@ -1,5 +1,5 @@
-import type { DataEventEndpoint } from '@core/editor/event/data-event-endpoint.ts';
-import type { DataEventPayloadTypeMap } from '@core/editor/event/data-event.types.ts';
+import type { DataEventEndpoint } from '@core/editor/messaging/data-event-endpoint.ts';
+import type { DataEventPayloadTypeMap } from '@core/editor/messaging/data-event.types.ts';
 import { clamp } from 'three/src/math/MathUtils.js';
 
 export type BaseRenderPipelineIdentifier = 'none' | 'pixelation' | 'retro';
