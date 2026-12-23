@@ -309,4 +309,17 @@ function toggleEditMode() {
     }
   }
 }
+
+:root[dir='rtl'] {
+  #editor-header {
+    #editor-header-actions-left {
+      border-right: none;
+      border-left: var(--lg-var-border-width) solid var(--lg-accent);
+    }
+    #editor-header-actions-right {
+      border-left: none;
+      border-right: var(--lg-var-border-width) solid var(--lg-accent);
+    }
+  }
+}
 </style>

@@ -90,4 +90,11 @@ function tryGetKeyRepresentation(key?: string) {
     border-color: var(--lg-warn-active);
   }
 }
+
+:root[dir='rtl'] {
+  .keybinds-label {
+    padding-right: unset;
+    padding-left: 0.5rem;
+  }
+}
 </style>

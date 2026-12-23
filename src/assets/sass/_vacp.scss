@@ -46,6 +46,7 @@
 
   input.vacp-color-input,
   input[id^='color-picker-color-'] {
+    direction: ltr;
     background: var(--lg-input);
     border-radius: 2px;
   }

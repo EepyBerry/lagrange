@@ -1,5 +1,5 @@
 <template>
-  <section class="parameter-group" :class="{ expanded: _expanded }" role="group" :aria-expanded="_expanded">
+  <section class="parameter-group" :class="{ expanded: expanded }" role="group" :aria-expanded="expanded">
     <button
       type="button"
       class="parameter-group-title"
@@ -9,18 +9,24 @@
     >
       <span class="parameter-group-title__inner">
         <input
-          v-model="_toggleParam"
+          v-model="toggleParam"
           type="checkbox"
           class="lg"
-          :class="{ 'no-model': _toggleParam === undefined }"
+          :class="{ 'no-model': toggleParam === undefined }"
           @click="handleCheckboxClick"
           :aria-label="$t('a11y.action_toggle_parametergroup')"
         />
         <span><slot name="title">GROUP_TITLE</slot></span>
       </span>
-      <iconify-icon v-if="toggleable" class="indicator" icon="mingcute:right-fill" width="1.25rem" aria-hidden="true" />
+      <iconify-icon
+        v-if="toggleable"
+        class="indicator"
+        :icon="isRtlMode ? 'mingcute:left-fill' : 'mingcute:right-fill'"
+        width="1.25rem"
+        aria-hidden="true"
+      />
     </button>
-    <div v-show="_expanded" class="parameter-group-content">
+    <div v-show="expanded" class="parameter-group-content">
       <slot name="content">
         <span class="default">┐(´∀｀)┌</span>
       </slot>
@@ -29,17 +35,25 @@
 </template>
 
 <script setup lang="ts">
+import { useMutationObserver } from '@vueuse/core';
 import { type Ref, onMounted, ref, watch } from 'vue';
 
-const _toggleParam = defineModel<boolean | undefined>({ default: undefined });
-const _expanded: Ref<boolean> = ref(true);
+const toggleParam = defineModel<boolean | undefined>({ default: undefined });
+const expanded: Ref<boolean> = ref(true);
+const isRtlMode: Ref<boolean> = ref(document.documentElement.getAttribute('dir') === 'rtl');
 
-const _props = defineProps<{ expand?: boolean; toggleable?: boolean }>();
-onMounted(() => (_expanded.value = _props.expand ?? true));
+useMutationObserver(
+  document.documentElement,
+  () => (isRtlMode.value = document.documentElement.getAttribute('dir') === 'rtl'),
+  { attributeFilter: ['dir'] },
+);
+
+const $props = defineProps<{ expand?: boolean; toggleable?: boolean }>();
+onMounted(() => (expanded.value = $props.expand ?? true));
 watch(
-  () => _toggleParam.value,
+  () => toggleParam.value,
   (v) => {
-    if (!v) _expanded.value = false;
+    if (!v) expanded.value = false;
   },
 );
 
@@ -47,7 +61,7 @@ function handleCheckboxClick(evt: Event) {
   evt.stopImmediatePropagation();
 }
 function toggleExpand() {
-  _expanded.value = !_expanded.value;
+  expanded.value = !expanded.value;
 }
 </script>
 
@@ -158,6 +172,12 @@ function toggleExpand() {
     .parameter-group-title {
       padding: 0 0.5rem;
     }
+  }
+}
+
+:root[dir='rtl'] {
+  .parameter-group.expanded .parameter-group-title > .indicator {
+    transform: rotateZ(-90deg);
   }
 }
 </style>

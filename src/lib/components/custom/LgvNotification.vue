@@ -28,40 +28,30 @@ defineProps<{ type: EditorMessageLevel }>();
   left: 0;
   height: $height;
 
+  $leftmost-notch-clip: polygon(0 0, 100% 0, calc(100% - $height) 100%, 0 100%);
+  $full-notch-clip: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - $height),
+    calc(100% - $height) 100%,
+    $height 100%,
+    0 calc(100% - $height)
+  );
+
   &:first-child {
     left: 1.875rem;
     width: 1.875rem;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - $height), calc(100% - $height) 100%, 0 100%);
+    clip-path: $leftmost-notch-clip;
   }
   &:nth-child(2) {
     left: 4.375rem;
     width: 16px;
-    clip-path: polygon(
-      0 0,
-      100% 0,
-      100% calc(100% - $height),
-      calc(100% - $height) 100%,
-      $height 100%,
-      0 calc(100% - $height)
-    );
+    clip-path: $full-notch-clip;
   }
   &:nth-child(3) {
     left: 5.875rem;
     width: 16px;
-    clip-path: polygon(
-      0 0,
-      100% 0,
-      100% calc(100% - $height),
-      calc(100% - $height) 100%,
-      $height 100%,
-      0 calc(100% - $height)
-    );
-  }
-  &:nth-child(4) {
-    left: auto;
-    right: 0;
-    width: 12px;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, $height 100%, 0 calc(100% - $height));
+    clip-path: $full-notch-clip;
   }
 }
 .notification {
@@ -138,6 +128,22 @@ defineProps<{ type: EditorMessageLevel }>();
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+}
+
+:root[dir='rtl'] {
+  .notification {
+    $corner-length: 10px;
+    clip-path: polygon(
+      0 0,
+      calc(100% - $corner-length) 0,
+      100% $corner-length,
+      100% 100%,
+      $corner-length 100%,
+      0 calc(100% - $corner-length)
+    );
+  }
+  .notification .deco {
   }
 }
 </style>

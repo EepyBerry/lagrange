@@ -55,4 +55,18 @@ p.radio-label {
     height: 2.75rem;
   }
 }
+
+:root[dir='rtl'] {
+  .radio-options {
+    $corner-length: 10px;
+    clip-path: polygon(
+      0 0,
+      calc(100% - $corner-length) 0,
+      100% $corner-length,
+      100% 100%,
+      $corner-length 100%,
+      0 calc(100% - $corner-length)
+    );
+  }
+}
 </style>

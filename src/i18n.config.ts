@@ -4,12 +4,20 @@ import enUwU from '@assets/i18n/en-UwU.json';
 import frFR from '@assets/i18n/fr-FR.json';
 import { createI18n } from 'vue-i18n';
 
-const I18N_SUPPORTED_LANGS = ['en', 'en-US', 'en-UwU', 'fr', 'fr-FR', 'de', 'de-DE'] as const;
-
 /**
  * Base i18n schema template (derived from {@linkcode enUS en-US} file)
  */
 type IntlSchema = typeof enUS;
+
+/**
+ * Languages supported by the application
+ */
+export const I18N_SUPPORTED_LANGS = ['en', 'en-US', 'en-UwU', 'fr', 'fr-FR', 'de', 'de-DE'] as const;
+
+/**
+ * Languages that require a right-to-left presentation (e.g. Arabic, Hebrew, Urdu)
+ */
+export const I18N_RTL_LANGS: string[] = ['fr', 'fr-FR'];
 
 /**
  * String literal type derived from {@linkcode I18N_SUPPORTED_LANGS}
@@ -17,7 +25,7 @@ type IntlSchema = typeof enUS;
  */
 type IntlSupportedLangs = (typeof I18N_SUPPORTED_LANGS)[number];
 
-const i18n = createI18n<[IntlSchema], IntlSupportedLangs>({
+export const i18n = createI18n<[IntlSchema], IntlSupportedLangs>({
   legacy: false,
   fallbackLocale: 'en-US',
   warnHtmlMessage: false,
@@ -33,5 +41,3 @@ const i18n = createI18n<[IntlSchema], IntlSupportedLangs>({
     'de-DE': deDE,
   },
 });
-
-export { I18N_SUPPORTED_LANGS, type IntlSupportedLangs, i18n };
