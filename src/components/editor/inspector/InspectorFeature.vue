@@ -18,8 +18,6 @@
 </template>
 
 <script setup lang="ts">
-import LgvButton from '@lib/components/base/LgvButton.vue';
-
 const feature = defineModel<boolean>({ default: true });
 defineProps<{ toggleable?: string }>();
 </script>

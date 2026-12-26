@@ -21,7 +21,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import LgvButton from '@lib/components/base/LgvButton.vue';
 import type { IDBKeyBinding } from '@/dexie.config';
 
 const $emit = defineEmits(['toggle']);

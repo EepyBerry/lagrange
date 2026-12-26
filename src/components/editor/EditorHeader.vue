@@ -17,7 +17,7 @@
         <div id="layout-menu">
           <LgvButton
             variant="icon"
-            :icon="inspectorSide === 'left' ? 'material-symbols:dock-to-right' : 'material-symbols:dock-to-left'"
+            :icon="inspectorSideIcon()"
             icon-width="1.375rem"
             :aria-label="$t('a11y.editor_inspector_side')"
             :title="$t('a11y.editor_inspector_side')"
@@ -144,11 +144,10 @@
 
 <script setup lang="ts">
 import AppHeaderNavigation from '@components/global/AppHeaderNavigation.vue';
+import { useDirection } from '@core/composables/direction.composable.ts';
 import { EDITOR_STATE } from '@core/editor/state/editor.state';
 import * as MathUtils from '@core/utils/math-utils';
 import { offset } from '@floating-ui/vue';
-import LgvButton from '@lib/components/base/LgvButton.vue';
-import LgvFloatingWrapper from '@lib/components/floating/LgvFloatingWrapper.vue';
 import { onMounted, ref, type Ref } from 'vue';
 import { idb } from '@/dexie.config.ts';
 import AppResetConfirmDialog from './dialogs/ResetConfirmDialog.vue';
@@ -177,11 +176,26 @@ const $emit = defineEmits([
   'random',
 ]);
 
+const direction = useDirection();
+
 onMounted(async () => {
   const settings = await idb.settings.limit(1).first();
   inspectorSide.value = settings!.inspectorSide || 'left';
   inspectorOrdering.value = settings!.inspectorOrdering || 'standard';
 });
+
+// ----------------------------------------------------------------------------
+
+const inspectorSideIcon = () => {
+  switch (direction.value) {
+    case 'ltr':
+      return inspectorSide.value === 'left' ? 'material-symbols:dock-to-right' : 'material-symbols:dock-to-left';
+    case 'rtl':
+      return inspectorSide.value === 'left' ? 'material-symbols:dock-to-left' : 'material-symbols:dock-to-right';
+  }
+};
+
+// ----------------------------------------------------------------------------
 
 function closeSaveMenuAndEmit(evt: 'rename' | 'reset' | 'save' | 'copy' | 'extract-textures' | 'gltf' | 'random') {
   isSaveMenuOpen.value = false;

@@ -85,7 +85,6 @@ import { useUIEventEmitter, useUIEventListener } from '@core/composables/ui-even
 import { EDITOR_STATE } from '@core/editor/state/editor.state.ts';
 import { ColorRamp } from '@core/models/planet/color-ramp.model.ts';
 import { alphaToGrayscale, colorRampToStyle } from '@core/utils/render-utils';
-import LgvButton from '@lib/components/base/LgvButton.vue';
 import { onMounted, ref, useTemplateRef, watch, type Ref, type ComponentPublicInstance } from 'vue';
 
 const lgColorRamp = defineModel<ColorRamp>();

@@ -46,8 +46,6 @@
 import SVGAppLogoText from '@components/global/svg/SVGAppLogoText.vue';
 import { uwuifyPath } from '@core/extras.ts';
 import { offset } from '@floating-ui/vue';
-import LgvLink from '@lib/components/base/LgvLink.vue';
-import LgvFloatingWrapper from '@lib/components/floating/LgvFloatingWrapper.vue';
 import { ref, type Ref } from 'vue';
 
 const isNavMenuOpen: Ref<boolean> = ref(false);

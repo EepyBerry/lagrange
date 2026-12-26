@@ -493,10 +493,6 @@ import {
 } from '@core/extras';
 import { readFileSettings } from '@core/helpers/import.helper';
 import { mapLocale } from '@core/utils/utils';
-import LgvButton from '@lib/components/base/LgvButton.vue';
-import LgvDialog from '@lib/components/base/LgvDialog.vue';
-import LgvNotification from '@lib/components/custom/LgvNotification.vue';
-import LgvCollapsibleSection from '@lib/components/layout/LgvCollapsibleSection.vue';
 import { saveAs } from 'file-saver';
 import { defineAsyncComponent, onMounted, ref, useTemplateRef, watch, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';

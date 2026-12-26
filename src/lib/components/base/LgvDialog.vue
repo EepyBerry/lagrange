@@ -21,7 +21,7 @@
           />
         </div>
       </section>
-      <section ref="dialogActions" class="dialog-content" tabindex="-1">
+      <section class="dialog-content" tabindex="-1">
         <div class="dialog-content__layout">
           <span class="dialog-content__spacing" v-if="showSpacing" />
           <div class="dialog-content__main" :style="{ gridColumn: showSpacing ? '2' : 'span 2' }">
@@ -38,7 +38,6 @@
 
 <script setup lang="ts">
 import type { LgvDialogExposes } from '@lib/components/base/LgvDialog.types.ts';
-import LgvButton from '@lib/components/base/LgvButton.vue';
 import { useEventListener } from '@vueuse/core';
 import { onMounted, ref, useTemplateRef } from 'vue';
 
@@ -326,6 +325,10 @@ dialog[open] > .deco {
     & > div {
       .dialog-header > .dialog-title {
         padding: 0.5rem 0.75rem 0.5rem 4rem;
+      }
+      .dialog-content > .dialog-content__layout > .dialog-content__spacing {
+        border-right: none;
+        border-left: var(--lg-var-border-width) solid var(--lg-accent);
       }
       .dialog-actions > :is(a, button):last-child {
         //clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);

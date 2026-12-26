@@ -30,8 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import { useMutationObserver } from '@vueuse/core';
-import { ref, type Ref } from 'vue';
+import { useDirection } from '@core/composables/direction.composable.ts';
 
 const vModel = defineModel<number>();
 const $props = withDefaults(
@@ -42,13 +41,7 @@ const $props = withDefaults(
     step: 1,
   },
 );
-const isRtlMode: Ref<boolean> = ref(document.documentElement.getAttribute('dir') === 'rtl');
-
-useMutationObserver(
-  document.documentElement,
-  () => (isRtlMode.value = document.documentElement.getAttribute('dir') === 'rtl'),
-  { attributeFilter: ['dir'] },
-);
+const direction = useDirection();
 
 function set(ev: Event) {
   vModel.value = (ev.target as HTMLInputElement).valueAsNumber;
@@ -56,7 +49,7 @@ function set(ev: Event) {
 
 function calculateTrackStyle() {
   const clampedValuePct = (((vModel.value ?? 0) - $props.min) / ($props.max - $props.min)) * 100;
-  const gradientDirection = isRtlMode.value ? 'left' : 'right';
+  const gradientDirection = direction.value === 'rtl' ? 'left' : 'right';
   if ($props.disabled) {
     return `linear-gradient(to ${gradientDirection}, var(--lg-button-disabled) 0, var(--lg-button-disabled) ${clampedValuePct}%, var(--lg-input-disabled) ${clampedValuePct}%, var(--lg-input-disabled) 100%)`;
   } else {

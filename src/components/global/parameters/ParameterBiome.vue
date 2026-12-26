@@ -9,8 +9,8 @@
       <div class="biome-info">
         <LgvButton
           variant="icon"
-          class="sm"
-          :icon="_expanded ? 'mingcute:down-fill' : 'mingcute:right-fill'"
+          class="indicator sm"
+          :icon="direction === 'rtl' ? 'mingcute:left-fill' : 'mingcute:right-fill'"
           icon-width="1.25rem"
           @click="toggleExpand()"
           @keydown.enter="toggleExpand()"
@@ -93,17 +93,18 @@
 <script setup lang="ts">
 import type { BiomeParameters } from '@core/models/planet/features/biome-parameters.model.js';
 import ParameterSlider from '@components/global/parameters/ParameterSlider.vue';
+import { useDirection } from '@core/composables/direction.composable.ts';
 import { EDITOR_STATE } from '@core/editor/state/editor.state.ts';
-import LgvButton from '@lib/components/base/LgvButton.vue';
 import { onMounted, ref, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ParameterColor from './ParameterColor.vue';
 import ParameterDivider from './ParameterDivider.vue';
 
 const lgParam = defineModel<BiomeParameters>();
-const i18n = useI18n();
-
 const _expanded: Ref<boolean> = ref(true);
+
+const i18n = useI18n();
+const direction = useDirection();
 
 type BiomeType = { min: number; max: number; label: string };
 const temperatureTypeTable: BiomeType[] = [
@@ -121,8 +122,9 @@ const humidityTypeTable: BiomeType[] = [
   { min: 0.75, max: 1, label: i18n.t('common.planet_data.biome_type_humid') },
 ];
 
-defineEmits(['moveup', 'movedown', 'delete']);
 const _props = defineProps<{ index: number; maxIndex: number; expand?: boolean }>();
+defineEmits(['moveup', 'movedown', 'delete']);
+
 onMounted(() => (_expanded.value = _props.expand ?? true));
 
 function toggleExpand() {
@@ -166,6 +168,10 @@ function getPartialId() {
   display: flex;
   flex-direction: column;
   padding: 0.5rem;
+
+  &.expanded > .biome-header > .biome-info > .indicator {
+    transform: rotateZ(90deg);
+  }
 
   .biome-header {
     font-size: 0.875rem;
@@ -259,6 +265,12 @@ function getPartialId() {
         flex-wrap: wrap;
       }
     }
+  }
+}
+
+:root[dir='rtl'] {
+  .biome-grid.expanded .biome-header .biome-info > .indicator {
+    transform: rotateZ(-90deg);
   }
 }
 </style>

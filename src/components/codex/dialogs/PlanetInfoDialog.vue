@@ -108,14 +108,22 @@
                     />
                     <p class="biome__id">{{ biome.id }}</p>
                     <p class="biome__coords">
-                      <span class="data-value"
-                        >X&nbsp;=&nbsp;{{ (biome.humiMin * 100).toFixed(1) }} -
-                        {{ (biome.humiMax * 100).toFixed(1) }}</span
-                      >
-                      <span class="data-value"
-                        >Y&nbsp;=&nbsp;{{ (biome.tempMin * 100).toFixed(1) }} -
-                        {{ (biome.tempMax * 100).toFixed(1) }}</span
-                      >
+                      <span class="data-value">
+                        <span>X</span>
+                        <span>&nbsp;=&nbsp;</span>
+                        <span>
+                          {{ (biome.humiMin * 100).toFixed(1) }} -
+                          {{ (biome.humiMax * 100).toFixed(1) }}
+                        </span>
+                      </span>
+                      <span class="data-value">
+                        <span>X</span>
+                        <span>&nbsp;=&nbsp;</span>
+                        <span>
+                          {{ (biome.tempMin * 100).toFixed(1) }} -
+                          {{ (biome.tempMax * 100).toFixed(1) }}
+                        </span>
+                      </span>
                     </p>
                   </div>
                 </LgvButton>
@@ -202,14 +210,6 @@ import BiomeGraph, { type BiomeArea } from '@components/codex/graphs/BiomeGraph.
 import PlanetOutlineGraph from '@components/codex/graphs/PlanetOutlineGraph.vue';
 import RingsGraph, { type Ring } from '@components/codex/graphs/RingsGraph.vue';
 import Rect from '@core/utils/math/rect.ts';
-import LgvButton from '@lib/components/base/LgvButton.vue';
-import LgvDescriptionElement from '@lib/components/base/LgvDescriptionElement.vue';
-import LgvDescriptionList from '@lib/components/base/LgvDescriptionList.vue';
-import LgvDialog from '@lib/components/base/LgvDialog.vue';
-import LgvBadge from '@lib/components/custom/LgvBadge.vue';
-import LgvNotification from '@lib/components/custom/LgvNotification.vue';
-import LgvPlanetHero from '@lib/components/custom/LgvPlanetHero.vue';
-import LgvTabGroup from '@lib/components/layout/LgvTabGroup.vue';
 import { computed, type ComputedRef, ref, type Ref, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { IDBPlanet } from '@/dexie.config';
@@ -442,6 +442,8 @@ async function open(p: IDBPlanet) {
   padding: 0.125rem 0.25rem;
   background: var(--lg-panel);
   border: 1px solid var(--lg-input);
+  display: flex;
+  align-items: center;
 }
 
 @media screen and (max-width: 767px) {

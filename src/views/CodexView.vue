@@ -42,8 +42,10 @@
     <SVGGizmoBorderNotch class="bl" />
     <SVGGizmoBorderNotch class="br" />
   </section>
-  <AppPlanetInfoDialog ref="planetInfoDialogRef" />
-  <AppDeleteConfirmDialog ref="deleteDialogRef" @confirm="(id) => deleteTargetedPlanet(id)" />
+  <Teleport to="body">
+    <AppPlanetInfoDialog ref="planetInfoDialogRef" />
+    <AppDeleteConfirmDialog ref="deleteDialogRef" @confirm="(id) => deleteTargetedPlanet(id)" />
+  </Teleport>
 </template>
 
 <script setup lang="ts">

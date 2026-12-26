@@ -266,33 +266,33 @@
       "log": "Journal"
     },
     "confirm_reset": {
-      "$title": "Confirm reset",
-      "message": "Discard the current planet?",
-      "warning": "All unsaved data will be lost!",
-      "$action_cancel": "Cancel",
-      "$action_confirm": "Confirm"
+      "$title": "Confirmer la réinitialisation",
+      "message": "Réinitialiser la planète en cours?",
+      "warning": "Toute donnée non sauvegardée sera perdue !",
+      "$action_cancel": "Annuler",
+      "$action_confirm": "Valider"
     },
     "confirm_delete": {
-      "$title": "Delete [{planet}]",
-      "message": "Are you sure you want to delete this planet?",
-      "warning": "This action cannot be undone!",
-      "$action_cancel": "Cancel",
-      "$action_confirm": "Confirm"
+      "$title": "Supprimer [{planet}]",
+      "message": "Souhaitez-vous bien supprimer cette planète ?",
+      "warning": "Cette action est irréversible !",
+      "$action_cancel": "Annuler",
+      "$action_confirm": "Valider"
     },
     "confirm_warnsave": {
-      "$title": "Unsaved planet warning",
-      "message": "The current planet has not been saved yet. Leave the Editor anyway?",
-      "warning": "All unsaved data will be lost!",
-      "$action_cancel": "Cancel",
-      "$action_saveconfirm": "Save and confirm",
-      "$action_confirm": "Confirm"
+      "$title": "Planète non sauvegardée",
+      "message": "La planète en cours n'a pas été enregistrée. Quitter l'Éditeur ?",
+      "warning": "Toute donnée non sauvegardée sera perdue !",
+      "$action_cancel": "Annuler",
+      "$action_saveconfirm": "Sauvegarder et valider",
+      "$action_confirm": "Valider"
     },
     "confirm_clear_data": {
-      "$title": "Clear Lagrange data",
-      "message": "Are you sure you want to clear all application data?",
-      "warning": "This action cannot be undone!",
-      "$action_cancel": "Cancel",
-      "$action_confirm": "Confirm"
+      "$title": "Vider les données de Lagrange",
+      "message": "Souhaitez-vous bien supprimer toutes les données de l'application ?",
+      "warning": "Cette action est irréversible !",
+      "$action_cancel": "Annuler",
+      "$action_confirm": "Valider"
     }
   },
   "codex": {

@@ -14,7 +14,6 @@
 <script setup lang="ts">
 import AppLogo from '@components/global/elements/AppLogo.vue';
 import { uwuifyPath } from '@core/extras.ts';
-import LgvLink from '@lib/components/base/LgvLink.vue';
 import { useHead } from '@unhead/vue';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';

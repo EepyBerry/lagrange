@@ -8,7 +8,7 @@
         </span>
         <iconify-icon
           class="indicator"
-          :icon="isRtlMode ? 'mingcute:left-fill' : 'mingcute:right-fill'"
+          :icon="direction === 'rtl' ? 'mingcute:left-fill' : 'mingcute:right-fill'"
           width="1.25rem"
           aria-hidden="true"
         />
@@ -23,17 +23,11 @@
 </template>
 
 <script setup lang="ts">
-import { useMutationObserver } from '@vueuse/core';
+import { useDirection } from '@core/composables/direction.composable.ts';
 import { type Ref, onMounted, ref } from 'vue';
 
 const expanded: Ref<boolean> = ref(true);
-const isRtlMode: Ref<boolean> = ref(document.documentElement.getAttribute('dir') === 'rtl');
-
-useMutationObserver(
-  document.documentElement,
-  () => (isRtlMode.value = document.documentElement.getAttribute('dir') === 'rtl'),
-  { attributeFilter: ['dir'] },
-);
+const direction = useDirection();
 
 const $props = defineProps<{ icon?: string; expand?: boolean }>();
 onMounted(() => {

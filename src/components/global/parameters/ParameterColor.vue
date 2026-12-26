@@ -12,9 +12,10 @@
 
 <script setup lang="ts">
 import type { ColorPickedUIEvent, OpenColorPickerUIEvent } from '@core/composables/ui-event.types.ts';
+import type { Placement } from '@floating-ui/vue';
+import { useDirection } from '@core/composables/direction.composable.ts';
 import { useUIEventEmitter, useUIEventListener } from '@core/composables/ui-event.composable.ts';
 import { EDITOR_STATE } from '@core/editor/state/editor.state.ts';
-import LgvButton from '@lib/components/base/LgvButton.vue';
 import { nanoid } from 'nanoid';
 import { Color } from 'three';
 import { useTemplateRef } from 'vue';
@@ -24,19 +25,29 @@ const $emit = defineEmits(['update:modelValue']);
 
 const correlationId: string = nanoid();
 const anchorRef = useTemplateRef<HTMLButtonElement>('anchorRef');
+const direction = useDirection();
 
 const colorPickerEmitter = useUIEventEmitter<OpenColorPickerUIEvent>('color-picker');
 useUIEventListener<ColorPickedUIEvent>('color-picked', correlateAndSetColor);
 
 function openColorPicker() {
-  const panelPlacementX = EDITOR_STATE.value.inspectorSide === 'left' ? 'right' : 'left';
+  let panelPlacementX;
+  switch (direction.value) {
+    case 'ltr':
+      panelPlacementX = EDITOR_STATE.value.inspectorSide === 'left' ? 'right' : 'left';
+      break;
+    case 'rtl':
+      panelPlacementX = EDITOR_STATE.value.inspectorSide === 'left' ? 'left' : 'right';
+      break;
+  }
   const panelPlacementY = EDITOR_STATE.value.inspectorOrdering === 'standard' ? 'end' : 'start';
+
   colorPickerEmitter.emit({
     correlationId: correlationId,
     alphaChannel: 'hide',
     anchor: anchorRef.value!,
     initColor: lgColor.value ?? new Color(0xffffff),
-    placement: `${panelPlacementX}-${panelPlacementY}`,
+    placement: `${panelPlacementX}-${panelPlacementY}` as Placement,
   });
 }
 

@@ -209,11 +209,6 @@ import type { LgvDialogExposes } from '@lib/components/base/LgvDialog.types.ts';
 import type { LvgTabGroupTab } from '@lib/components/layout/LgvTabGroup.types.ts';
 import AppLogo from '@components/global/elements/AppLogo.vue';
 import SvgGizmoBorderNotchFilled from '@components/global/svg/SVGGizmoBorderNotchFilled.vue';
-import LgvDialog from '@lib/components/base/LgvDialog.vue';
-import LgvLink from '@lib/components/base/LgvLink.vue';
-import LgvBadge from '@lib/components/custom/LgvBadge.vue';
-import LgvCollapsibleSection from '@lib/components/layout/LgvCollapsibleSection.vue';
-import LgvTabGroup from '@lib/components/layout/LgvTabGroup.vue';
 import { computed, useTemplateRef, type ComputedRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -445,6 +440,45 @@ const appVersion = import.meta.env.APP_VERSION;
       .row {
         justify-content: center;
         gap: 1rem;
+      }
+    }
+  }
+}
+
+:root[dir='rtl'] {
+  #dialog-about {
+    #about-banner {
+      #about-logo {
+        border-right: none;
+        border-left: var(--lg-var-border-width) solid var(--lg-accent);
+      }
+      #app-version {
+        left: unset;
+        right: 0;
+        padding: var(--lg-var-border-width) 0 0 var(--lg-var-border-width);
+        background: var(--lg-accent);
+        clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
+
+        p {
+          padding: 2px 6px 2px 16px;
+          background: var(--lg-primary);
+          clip-path: inherit;
+        }
+      }
+    }
+    #tab-changelogs {
+      .collapsible-section:last-child {
+        $clip-length: 0.75rem;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, $clip-length 100%, 0 calc(100% - $clip-length));
+      }
+      .update-features .update-feature-list {
+        padding: 0.25rem 1.5rem 0.25rem 0.25rem;
+      }
+    }
+    #tab-credits {
+      #special-thanks {
+        $clip-length: 0.75rem;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, $clip-length 100%, 0 calc(100% - $clip-length));
       }
     }
   }

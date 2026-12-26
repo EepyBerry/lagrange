@@ -25,11 +25,14 @@
 </template>
 
 <script setup lang="ts">
+import { useDirection } from '@core/composables/direction.composable.ts';
 import { useEventListener } from '@vueuse/core';
 import { ref, useTemplateRef, type Ref } from 'vue';
 
 const container = useTemplateRef('container');
 const leftPanel = useTemplateRef('leftPanel');
+
+const direction = useDirection();
 
 const $props = withDefaults(defineProps<{ flipped?: boolean; startingLeftWidth?: string; maxLeftWidth?: string }>(), {
   flipped: false,
@@ -49,17 +52,41 @@ function disableDragging() {
 function calculateResizeHandlePosition($event: PointerEvent) {
   if (!isResizeHandleDragging.value) return;
   const containerRect = container.value!.getBoundingClientRect();
-  const pointerRelativeX = $props.flipped ? containerRect.right - $event.clientX : $event.clientX - containerRect.left;
+  let pointerRelativeX;
+  switch (direction.value) {
+    case 'ltr':
+      pointerRelativeX = $props.flipped ? containerRect.right - $event.clientX : $event.clientX - containerRect.left;
+      break;
+    case 'rtl':
+      pointerRelativeX = $props.flipped ? $event.clientX - containerRect.left : containerRect.right - $event.clientX;
+      break;
+  }
   leftPanelWidth.value = `clamp(6rem, ${pointerRelativeX}px, calc(100% - 6.375rem))`;
 }
 
-function stepResizeHandlePosition(direction: 'left' | 'right') {
+function stepResizeHandlePosition(stepDirection: 'left' | 'right') {
   const currentLeftPanelWidth = getComputedStyle(leftPanel.value!).width;
-  if ($props.flipped ? direction === 'left' : direction === 'right') {
-    leftPanelWidth.value = `clamp(6rem, calc(${currentLeftPanelWidth} + 1rem), calc(100% - 6.375rem))`;
-  } else {
-    leftPanelWidth.value = `clamp(6rem, calc(${currentLeftPanelWidth} - 1rem), calc(100% - 6.375rem))`;
+  const reducedClamp = `clamp(6rem, calc(${currentLeftPanelWidth} - 1rem), calc(100% - 6.375rem))`;
+  const increasedClamp = `clamp(6rem, calc(${currentLeftPanelWidth} + 1rem), calc(100% - 6.375rem))`;
+  const stepPredicates: (string | undefined)[] = [
+    direction.value === 'ltr' && stepDirection === 'left' && !$props.flipped ? reducedClamp : undefined,
+    direction.value === 'ltr' && stepDirection === 'right' && !$props.flipped ? increasedClamp : undefined,
+    direction.value === 'ltr' && stepDirection === 'left' && $props.flipped ? increasedClamp : undefined,
+    direction.value === 'ltr' && stepDirection === 'right' && $props.flipped ? reducedClamp : undefined,
+    direction.value === 'rtl' && stepDirection === 'left' && !$props.flipped ? increasedClamp : undefined,
+    direction.value === 'rtl' && stepDirection === 'right' && !$props.flipped ? reducedClamp : undefined,
+    direction.value === 'rtl' && stepDirection === 'left' && $props.flipped ? reducedClamp : undefined,
+    direction.value === 'rtl' && stepDirection === 'right' && $props.flipped ? increasedClamp : undefined,
+  ];
+  const matchingPredicateIndex = stepPredicates.findIndex((p) => !!p);
+  if (matchingPredicateIndex < 0) {
+    console.error(
+      '<Lagrange> Could not run stepResizeHandlePosition, no action found for the given predicate parameters',
+      [direction.value, stepDirection, $props.flipped],
+    );
+    return;
   }
+  leftPanelWidth.value = stepPredicates[matchingPredicateIndex];
 }
 </script>
 

@@ -21,7 +21,7 @@
       <iconify-icon
         v-if="toggleable"
         class="indicator"
-        :icon="isRtlMode ? 'mingcute:left-fill' : 'mingcute:right-fill'"
+        :icon="direction === 'rtl' ? 'mingcute:left-fill' : 'mingcute:right-fill'"
         width="1.25rem"
         aria-hidden="true"
       />
@@ -35,20 +35,15 @@
 </template>
 
 <script setup lang="ts">
-import { useMutationObserver } from '@vueuse/core';
+import { useDirection } from '@core/composables/direction.composable.ts';
 import { type Ref, onMounted, ref, watch } from 'vue';
 
-const toggleParam = defineModel<boolean | undefined>({ default: undefined });
 const expanded: Ref<boolean> = ref(true);
-const isRtlMode: Ref<boolean> = ref(document.documentElement.getAttribute('dir') === 'rtl');
+const direction = useDirection();
 
-useMutationObserver(
-  document.documentElement,
-  () => (isRtlMode.value = document.documentElement.getAttribute('dir') === 'rtl'),
-  { attributeFilter: ['dir'] },
-);
-
+const toggleParam = defineModel<boolean | undefined>({ default: undefined });
 const $props = defineProps<{ expand?: boolean; toggleable?: boolean }>();
+
 onMounted(() => (expanded.value = $props.expand ?? true));
 watch(
   () => toggleParam.value,

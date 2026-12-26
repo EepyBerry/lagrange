@@ -1,13 +1,20 @@
 <template>
   <div class="lgv tabgroup">
-    <nav class="tabgroup-tabs" :style="{ marginRight: `-${($props.tabs.length - 1) * 12}px` }">
+    <nav
+      class="tabgroup-tabs"
+      :style="
+        direction === 'rtl'
+          ? { marginLeft: `-${($props.tabs.length - 1) * 12}px` }
+          : { marginRight: `-${($props.tabs.length - 1) * 12}px` }
+      "
+    >
       <div
         v-for="(tab, i) in $props.tabs"
         :key="tab.name"
         class="tab-link__wrapper"
         :style="{
           zIndex: $props.tabs.length - i,
-          transform: `translateX(${i * -12}px)`,
+          transform: `translateX(${direction === 'rtl' ? i * 12 : i * -12}px)`,
         }"
       >
         <LgvButton
@@ -41,8 +48,10 @@
 
 <script setup lang="ts">
 import type { LgvTabGroupExposes, LgvTabGroupProps } from '@lib/components/layout/LgvTabGroup.types.ts';
-import LgvButton from '@lib/components/base/LgvButton.vue';
+import { useDirection } from '@core/composables/direction.composable.ts';
 import { computed, ref, type Ref } from 'vue';
+
+const direction = useDirection();
 
 const $props = defineProps<LgvTabGroupProps>();
 defineExpose<LgvTabGroupExposes>({ reset: () => (selectedTab.value = 0) });
@@ -59,9 +68,7 @@ function getTabIndex(tabName: string): number {
 
 <style scoped lang="scss">
 .lgv.tabgroup {
-  $button-width: 2.75rem;
   $button-corner-length: 12px;
-  $caret-width: 5px;
 
   overflow: hidden;
   border-top: var(--lg-var-border-width) solid var(--lg-accent);
@@ -84,13 +91,7 @@ function getTabIndex(tabName: string): number {
 
       padding-right: var(--lg-var-border-width);
       background: var(--lg-accent);
-      clip-path: polygon(
-        -$button-corner-length 0,
-        calc(100% - $button-corner-length) 0,
-        100% $button-corner-length,
-        100% 100%,
-        -$button-corner-length 100%
-      );
+      clip-path: polygon(0 0, calc(100% - $button-corner-length) 0, 100% $button-corner-length, 100% 100%, 0 100%);
 
       & > button.tab-link {
         position: relative;
@@ -103,7 +104,7 @@ function getTabIndex(tabName: string): number {
         font-weight: 700;
         text-transform: uppercase;
 
-        clip-path: polygon(0 0, calc(100% - $button-corner-length) 0, 100% $button-corner-length, 100% 100%, 0 100%);
+        clip-path: inherit;
         user-select: none;
 
         &:hover > .tab-link__notch {
@@ -169,8 +170,31 @@ function getTabIndex(tabName: string): number {
 }
 
 @media screen and (max-width: 767px) {
-  .tab-link__text {
+  button.tab-link > :deep(.__text) {
     display: none;
+  }
+}
+
+:root[dir='rtl'] {
+  .lgv.tabgroup > .tabgroup-tabs {
+    & > .tab-link__wrapper {
+      $button-corner-length: 12px;
+      clip-path: polygon($button-corner-length 0, 100% 0, 100% 100%, 0 100%, 0 $button-corner-length);
+      padding-right: 0;
+      padding-left: var(--lg-var-border-width);
+    }
+    & > .tab-link__wrapper:first-child > button.tab-link {
+      padding-right: 0;
+    }
+    & > .tab-link__wrapper:last-child {
+      padding-left: 0;
+      clip-path: none;
+    }
+
+    & > button.tab-link {
+      padding-left: 0;
+      padding-right: 12px;
+    }
   }
 }
 </style>
