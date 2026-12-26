@@ -29,7 +29,7 @@ useHead({
 
 const msgVariant = ref(0);
 function loadMessage(): string {
-  msgVariant.value = Math.floor(Math.random() * 4) + 1;
+  msgVariant.value = Math.floor(Math.random() * 3) + 1;
   return i18n.t(`404.text_${msgVariant.value.toString().padStart(2, '0')}`);
 }
 </script>

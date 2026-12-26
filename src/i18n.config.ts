@@ -1,3 +1,4 @@
+import arLB from '@assets/i18n/ar-LB.json';
 import deDE from '@assets/i18n/de-DE.json';
 import enUS from '@assets/i18n/en-US.json';
 import enUwU from '@assets/i18n/en-UwU.json';
@@ -12,7 +13,7 @@ type IntlSchema = typeof enUS;
 /**
  * Languages supported by the application
  */
-export const I18N_SUPPORTED_LANGS = ['en', 'en-US', 'en-UwU', 'fr', 'fr-FR', 'de', 'de-DE'] as const;
+export const I18N_SUPPORTED_LANGS = ['en', 'en-US', 'en-UwU', 'fr', 'fr-FR', 'de', 'de-DE', 'ar', 'ar-LB'] as const;
 
 /**
  * Languages that require a right-to-left presentation (e.g. Arabic, Hebrew, Urdu)
@@ -39,5 +40,8 @@ export const i18n = createI18n<[IntlSchema], IntlSupportedLangs>({
 
     de: deDE,
     'de-DE': deDE,
+
+    ar: arLB,
+    'ar-LB': arLB,
   },
 });
