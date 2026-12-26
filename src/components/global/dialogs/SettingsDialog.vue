@@ -31,6 +31,7 @@
                   <option value="en-US">English [en-US]</option>
                   <option value="fr-FR">Français [fr-FR]</option>
                   <option value="de-DE">Deutsch [de-DE]</option>
+                  <option value="ar-LB">عربي [ar-LB]</option>
                   <option value="_" disabled>{{ $t('common.more_coming_soon') }}</option>
                 </template>
               </ParameterSelect>
