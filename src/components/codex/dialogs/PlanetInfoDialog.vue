@@ -117,7 +117,7 @@
                         </span>
                       </span>
                       <span class="data-value">
-                        <span>X</span>
+                        <span>Y</span>
                         <span>&nbsp;=&nbsp;</span>
                         <span>
                           {{ (biome.tempMin * 100).toFixed(1) }} -
@@ -175,12 +175,12 @@
                       <span class="data-value">
                         <span class="mathsymbol">r<sub>min</sub></span>
                         <span>&nbsp;=&nbsp;</span>
-                        <span>{{ ring.innerRadius }}&nbsp;u</span>
+                        <span>{{ ring.innerRadius.toFixed(2) }}&nbsp;u</span>
                       </span>
                       <span class="data-value">
                         <span class="mathsymbol">r<sub>max</sub></span>
                         <span>&nbsp;=&nbsp;</span>
-                        <span>{{ ring.outerRadius }}&nbsp;u</span>
+                        <span>{{ ring.outerRadius.toFixed(2) }}&nbsp;u</span>
                       </span>
                     </p>
                   </div>
@@ -357,7 +357,7 @@ async function open(p: IDBPlanet) {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        max-width: 16ch;
+        max-width: 24ch;
       }
       .biome__coords {
         z-index: 1;
@@ -384,17 +384,15 @@ async function open(p: IDBPlanet) {
   gap: 0.5rem;
 
   #rings__list {
-    height: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-
     display: flex;
     align-items: flex-start;
-    gap: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
 
     li {
+      flex: 1 0 25%;
       position: relative;
-      padding: 0;
       height: 100%;
       list-style-type: none;
 
@@ -406,6 +404,9 @@ async function open(p: IDBPlanet) {
           align-items: center;
           justify-content: center;
           gap: 8px;
+        }
+        :deep(.__icon) {
+          display: none;
         }
       }
 
@@ -420,7 +421,6 @@ async function open(p: IDBPlanet) {
       .ring__id {
         z-index: 1;
         font-size: 24px;
-        margin-left: 6px;
       }
       .ring__data {
         z-index: 1;
@@ -435,6 +435,9 @@ async function open(p: IDBPlanet) {
         }
       }
     }
+    li:last-child {
+      border: none;
+    }
   }
 }
 
@@ -444,9 +447,10 @@ async function open(p: IDBPlanet) {
   border: 1px solid var(--lg-input);
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
-@media screen and (max-width: 767px) {
+@media screen and (max-width: 894px) {
   #tab-overview {
     padding: 0.5rem;
     flex-direction: column;
@@ -470,18 +474,25 @@ async function open(p: IDBPlanet) {
   }
 }
 
+@media screen and (max-width: 767px) {
+  #tab-biomes {
+    grid-template-columns: 1fr;
+    #biomes__list li .biome__id {
+      text-overflow: unset;
+      max-width: unset;
+    }
+    #biomes__graph {
+      display: none;
+    }
+  }
+}
+
 @media screen and (max-width: 567px) {
   #dialog-planet-info {
     .__layout {
       grid-template-columns: 1fr;
     }
     .__spacing {
-      display: none;
-    }
-  }
-  #tab-biomes {
-    grid-template-columns: 1fr;
-    #biomes__graph {
       display: none;
     }
   }
