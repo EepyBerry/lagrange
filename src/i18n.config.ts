@@ -17,7 +17,7 @@ export const I18N_SUPPORTED_LANGS = ['en', 'en-US', 'en-UwU', 'fr', 'fr-FR', 'de
 /**
  * Languages that require a right-to-left presentation (e.g. Arabic, Hebrew, Urdu)
  */
-export const I18N_RTL_LANGS: string[] = ['fr', 'fr-FR'];
+export const I18N_RTL_LANGS: string[] = [];
 
 /**
  * String literal type derived from {@linkcode I18N_SUPPORTED_LANGS}
