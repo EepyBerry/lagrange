@@ -1,3 +1,4 @@
+<script setup lang="ts"></script>
 <template>
   <footer>
     <div>
@@ -33,6 +34,20 @@ footer {
     align-items: center;
     justify-content: center;
     gap: 0.25rem;
+  }
+}
+
+:root[dir='rtl'] {
+  footer {
+    $flat-angle: 1.25rem;
+    right: unset;
+    left: -1px;
+    padding: var(--lg-var-border-width) var(--lg-var-border-width) 0 0;
+    clip-path: polygon(0 0, calc(100% - $flat-angle) 0, 100% 100%, 0 100%);
+
+    & > div {
+      padding: 0.125rem $flat-angle 0.125rem 0.75rem;
+    }
   }
 }
 </style>

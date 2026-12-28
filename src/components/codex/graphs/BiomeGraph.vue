@@ -49,7 +49,7 @@ function resetHover() {
 
 <style scoped lang="scss">
 .graph-container {
-  $corner-length: 10px;
+  $corner-length: 14px;
   padding: 1px;
   width: 100%;
   height: 100%;
@@ -57,8 +57,8 @@ function resetHover() {
   background: var(--lg-accent);
 
   clip-path: polygon(
-    0 0,
-    calc(100% - $corner-length) 0,
+    $corner-length 0,
+    100% 0,
     100% $corner-length,
     100% calc(100% - $corner-length),
     calc(100% - $corner-length) 100%,
@@ -171,6 +171,21 @@ function resetHover() {
     background: $background-color;
     border: 1px solid $axis-color;
     border-radius: 6px;
+  }
+}
+
+:root[dir='rtl'] {
+  .graph-container {
+    $corner-length: 14px;
+    clip-path: polygon(
+      0 0,
+      calc(100% - $corner-length) 0,
+      100% $corner-length,
+      100% calc(100% - $corner-length),
+      calc(100% - $corner-length) 100%,
+      $corner-length 100%,
+      0 calc(100% - $corner-length)
+    );
   }
 }
 </style>

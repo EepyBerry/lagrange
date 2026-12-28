@@ -21,7 +21,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import LgvButton from '@lib/components/base/LgvButton.vue';
 import type { IDBKeyBinding } from '@/dexie.config';
 
 const $emit = defineEmits(['toggle']);
@@ -88,6 +87,13 @@ function tryGetKeyRepresentation(key?: string) {
   padding: 0 0.5rem;
   &.unset {
     border-color: var(--lg-warn-active);
+  }
+}
+
+:root[dir='rtl'] {
+  .keybinds-label {
+    padding-right: unset;
+    padding-left: 0.5rem;
   }
 }
 </style>

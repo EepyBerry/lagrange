@@ -78,7 +78,6 @@ import PlanetData from '@core/models/planet/planet-data.model.ts';
 import { resetPlanetData } from '@core/models/planet/planet-data.utils.ts';
 import * as DexieService from '@core/services/dexie.service';
 import { regeneratePRNGIfNecessary } from '@core/utils/math-utils';
-import LgvResizableHContainer from '@lib/components/layout/LgvResizableHContainer.vue';
 import { useHead } from '@unhead/vue';
 import { useElementSize, useEventListener, useResizeObserver } from '@vueuse/core';
 import { nanoid } from 'nanoid';

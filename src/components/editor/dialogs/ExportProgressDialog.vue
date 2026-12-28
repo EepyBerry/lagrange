@@ -49,9 +49,6 @@ import type { ExportProgressDialogExposes } from '@components/editor/dialogs/Exp
 import type { LgvDialogExposes } from '@lib/components/base/LgvDialog.types.ts';
 import type { LgvLogBlockExposes, LogEventTypeMap, LogLevel } from '@lib/components/custom/LgvLogBlock.types.ts';
 import { getLogMessage, LogMessage } from '@core/messages.ts';
-import LgvDialog from '@lib/components/base/LgvDialog.vue';
-import LgvLogBlock from '@lib/components/custom/LgvLogBlock.vue';
-import LgvCollapsibleSection from '@lib/components/layout/LgvCollapsibleSection.vue';
 import { ref, type Ref, useTemplateRef } from 'vue';
 
 const dialogRef = useTemplateRef<LgvDialogExposes>('dialogRef');

@@ -493,10 +493,6 @@ import {
 } from '@core/extras';
 import { readFileSettings } from '@core/helpers/import.helper';
 import { mapLocale } from '@core/utils/utils';
-import LgvButton from '@lib/components/base/LgvButton.vue';
-import LgvDialog from '@lib/components/base/LgvDialog.vue';
-import LgvNotification from '@lib/components/custom/LgvNotification.vue';
-import LgvCollapsibleSection from '@lib/components/layout/LgvCollapsibleSection.vue';
 import { saveAs } from 'file-saver';
 import { defineAsyncComponent, onMounted, ref, useTemplateRef, watch, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -510,6 +506,7 @@ import {
   KeyBindingAction,
   type SkyboxName,
 } from '@/dexie.config';
+import { I18N_RTL_LANGS } from '@/i18n.config.ts';
 
 const AppClearDataConfirmDialog = defineAsyncComponent(
   () => import('@components/global/dialogs/ClearDataConfirmDialog.vue'),
@@ -631,21 +628,26 @@ function toggleAction(action: string): void {
 }
 
 async function updateSettings() {
-  if (!EXTRAS_CAT_MODE.value) {
-    i18n.locale.value = appSettings.value!.locale;
-  }
-  document.documentElement.dataset.theme = appSettings.value!.theme;
-  document.documentElement.dataset.font = appSettings.value!.font;
-  document.documentElement.dataset.effects = appSettings.value!.enableEffects ? 'on' : 'off';
-  document.documentElement.dataset.animations = appSettings.value!.enableAnimations ? 'on' : 'off';
-  EXTRAS_CRT_EFFECT.value = appSettings.value!.extrasCRTEffect!;
-  EXTRAS_HOLOGRAM_EFFECT.value = appSettings.value!.extrasHologramEffect!;
-  EXTRAS_METAL_SLUG_MODE.value = appSettings.value!.extrasMetalSlugMode!;
-  EXTRAS_SPECIAL_DAYS.value = appSettings.value!.extrasShowSpecialDays!;
+  // Check if the currently selected language is LTR or RTL
+  const isRightToLeftLanguage = I18N_RTL_LANGS.includes(appSettings.value!.locale);
+  document.documentElement.setAttribute('dir', isRightToLeftLanguage ? 'rtl' : 'ltr');
+  document.documentElement.setAttribute('lang', appSettings.value.locale);
+  document.documentElement.dataset.theme = appSettings.value.theme;
+  document.documentElement.dataset.font = appSettings.value.font;
+  document.documentElement.dataset.effects = appSettings.value.enableEffects ? 'on' : 'off';
+  document.documentElement.dataset.animations = appSettings.value.enableAnimations ? 'on' : 'off';
 
-  await idb.settings.update(appSettings.value!.id, {
-    ...appSettings.value!,
-    locale: mapLocale(appSettings.value!.locale),
+  EXTRAS_CRT_EFFECT.value = appSettings.value.extrasCRTEffect!;
+  EXTRAS_HOLOGRAM_EFFECT.value = appSettings.value.extrasHologramEffect!;
+  EXTRAS_METAL_SLUG_MODE.value = appSettings.value.extrasMetalSlugMode!;
+  EXTRAS_SPECIAL_DAYS.value = appSettings.value.extrasShowSpecialDays!;
+  if (!EXTRAS_CAT_MODE.value) {
+    i18n.locale.value = appSettings.value.locale;
+  }
+
+  await idb.settings.update(appSettings.value.id, {
+    ...appSettings.value,
+    locale: mapLocale(appSettings.value.locale),
   });
 }
 

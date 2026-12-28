@@ -93,7 +93,7 @@ defineProps<{ planet: PlanetData }>();
 
 <style scoped lang="scss">
 .graph-container {
-  $corner-length: 10px;
+  $corner-length: 14px;
   padding: 1px;
   width: 100%;
   height: 100%;
@@ -105,9 +105,7 @@ defineProps<{ planet: PlanetData }>();
     100% $corner-length,
     100% calc(100% - $corner-length),
     calc(100% - $corner-length) 100%,
-    $corner-length 100%,
-    0 calc(100% - $corner-length),
-    0 $corner-length
+    0 100%
   );
 
   .graph {
@@ -304,6 +302,20 @@ defineProps<{ planet: PlanetData }>();
   }
   .planet__container {
     display: none;
+  }
+}
+
+:root[dir='rtl'] {
+  .graph-container {
+    $corner-length: 14px;
+    clip-path: polygon(
+      $corner-length 0,
+      100% 0,
+      100% 100%,
+      $corner-length 100%,
+      0 calc(100% - $corner-length),
+      0 $corner-length
+    );
   }
 }
 </style>

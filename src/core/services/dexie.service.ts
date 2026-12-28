@@ -71,9 +71,7 @@ function tryGetKeyFromBinding(keybinds: IDBKeyBinding[], id: number): string | u
 
 export async function setRenderingBackendFallback() {
   const settings = await idb.settings.limit(1).first();
-  idb.settings.update(settings!.id, {
-    renderingBackend: 'webgl',
-  });
+  await idb.settings.update(settings!.id, { renderingBackend: 'webgl' });
 }
 
 export async function clearData(): Promise<void> {

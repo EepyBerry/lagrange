@@ -47,14 +47,12 @@ import AppToastBar from '@components/global/AppToastBar.vue';
 import ExtraSpecialDayElement from '@components/global/extras/ExtraSpecialDayElement.vue';
 import { initGraphicsCapabilities } from '@core/capabilities/capabilities.ts';
 import { useUIEventEmitter } from '@core/composables/ui-event.composable.ts';
-import LgvButton from '@lib/components/base/LgvButton.vue';
-import LgvFooter from '@lib/components/base/LgvFooter.vue';
-import LgvLink from '@lib/components/base/LgvLink.vue';
 import { useHead } from '@unhead/vue';
 import { defineAsyncComponent, onMounted, ref, useTemplateRef, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import * as DexieService from '@/core/services/dexie.service';
 import { idb, type IDBKeyBinding, type IDBSettings } from '@/dexie.config';
+import { I18N_RTL_LANGS } from '@/i18n.config.ts';
 import {
   EXTRAS_CAT_MODE,
   EXTRAS_CRT_EFFECT,
@@ -90,6 +88,7 @@ onMounted(async () => {
   // Init IndexedDB via Dexie
   await DexieService.initStoragePersistence();
   await initDexie();
+  initDocumentAttributes();
 
   // Set locale
   const url = new URL(globalThis.location.href);
@@ -122,12 +121,16 @@ function openInitDialog() {
 async function initDexie() {
   settings.value = await DexieService.initSettings();
   keybinds.value = await DexieService.initKeyBindings();
+}
 
-  // Init HTML data (theme, font, effects)
-  document.documentElement.dataset.theme = settings.value.theme;
-  document.documentElement.dataset.font = settings.value.font;
-  document.documentElement.dataset.effects = settings.value.enableEffects ? 'on' : 'off';
-  document.documentElement.dataset.animations = settings.value.enableAnimations ? 'on' : 'off';
+function initDocumentAttributes() {
+  const isRightToLeftLanguage = I18N_RTL_LANGS.includes(settings.value!.locale);
+  document.documentElement.setAttribute('dir', isRightToLeftLanguage ? 'rtl' : 'ltr');
+  document.documentElement.setAttribute('lang', settings.value!.locale);
+  document.documentElement.dataset.theme = settings.value!.theme;
+  document.documentElement.dataset.font = settings.value!.font;
+  document.documentElement.dataset.effects = settings.value!.enableEffects ? 'on' : 'off';
+  document.documentElement.dataset.animations = settings.value!.enableAnimations ? 'on' : 'off';
 }
 
 async function disableInitDialog() {

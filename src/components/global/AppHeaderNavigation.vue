@@ -46,8 +46,6 @@
 import SVGAppLogoText from '@components/global/svg/SVGAppLogoText.vue';
 import { uwuifyPath } from '@core/extras.ts';
 import { offset } from '@floating-ui/vue';
-import LgvLink from '@lib/components/base/LgvLink.vue';
-import LgvFloatingWrapper from '@lib/components/floating/LgvFloatingWrapper.vue';
 import { ref, type Ref } from 'vue';
 
 const isNavMenuOpen: Ref<boolean> = ref(false);
@@ -68,7 +66,7 @@ const isNavMenuOpen: Ref<boolean> = ref(false);
   }
   #header-nav-logo-wrapper {
     height: 100%;
-    padding: 0 0.5rem 0 0.625rem;
+    padding: 0 0.5rem;
     border-right: var(--lg-var-border-width) solid var(--lg-accent);
     display: flex;
     align-items: center;
@@ -81,6 +79,20 @@ const isNavMenuOpen: Ref<boolean> = ref(false);
   a {
     border: none;
     justify-content: flex-start;
+  }
+}
+
+:root[dir='rtl'] {
+  #header-nav {
+    :deep(#nav-menu-trigger) {
+      border-right: none;
+      border-left: var(--lg-var-border-width) solid var(--lg-accent);
+    }
+    #header-nav-logo-wrapper {
+      border-right: none;
+      padding: 0 0.375rem 0 0.75rem;
+      border-left: var(--lg-var-border-width) solid var(--lg-accent);
+    }
   }
 }
 </style>

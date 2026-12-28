@@ -136,7 +136,6 @@ import ParameterGroup from '@components/global/parameters/ParameterGroup.vue';
 import ParameterSelect from '@components/global/parameters/ParameterSelect.vue';
 import { EDITOR_STATE } from '@core/editor/state/editor.state.ts';
 import { GradientMode } from '@core/types.ts';
-import LgvButton from '@lib/components/base/LgvButton.vue';
 </script>
 
 <style scoped lang="scss">

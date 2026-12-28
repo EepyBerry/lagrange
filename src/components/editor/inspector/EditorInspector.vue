@@ -15,7 +15,6 @@
 import type { EditorFeatures } from '@core/types.ts';
 import InspectorControlsPanel from '@components/editor/inspector/InspectorControlsPanel.vue';
 import InspectorFeaturesPanel from '@components/editor/inspector/InspectorFeaturesPanel.vue';
-import LgvResizableVContainer from '@lib/components/layout/LgvResizableVContainer.vue';
 
 const selectedFeature = defineModel<EditorFeatures | null>();
 defineProps<{ inspectorOrdering: 'standard' | 'flipped' }>();

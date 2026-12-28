@@ -33,7 +33,6 @@ import type {
 import type { LgvFloatingPanelParams } from '@lib/components/floating/LgvFloatingPanel.types.ts';
 import { useUIEventEmitter, useUIEventListener } from '@core/composables/ui-event.composable.ts';
 import { offset, shift } from '@floating-ui/vue';
-import LgvFloatingPanel from '@lib/components/floating/LgvFloatingPanel.vue';
 import { nextTick, type Ref, ref, useTemplateRef } from 'vue';
 import { type ColorChangeDetail, ColorPicker } from 'vue-accessible-color-picker';
 

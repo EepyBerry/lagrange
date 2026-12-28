@@ -165,10 +165,6 @@ import type { LgvDialogExposes } from '@lib/components/base/LgvDialog.types.ts';
 import AppLogo from '@components/global/elements/AppLogo.vue';
 import { getKeybind } from '@core/utils/dexie-utils.ts';
 import { getI18nKeybind } from '@core/utils/i18n-utils.ts';
-import LgvButton from '@lib/components/base/LgvButton.vue';
-import LgvDialog from '@lib/components/base/LgvDialog.vue';
-import LgvNotification from '@lib/components/custom/LgvNotification.vue';
-import LgvCollapsibleSection from '@lib/components/layout/LgvCollapsibleSection.vue';
 import { onMounted, ref, useTemplateRef } from 'vue';
 import { type IDBKeyBinding } from '@/dexie.config';
 

@@ -21,7 +21,6 @@
 
 <script setup lang="ts">
 import type { EditorMessageLevel } from '@core/types';
-import LgvButton from '@lib/components/base/LgvButton.vue';
 import { computed, type ComputedRef } from 'vue';
 
 const $props = defineProps<{ type: EditorMessageLevel; visible: boolean }>();

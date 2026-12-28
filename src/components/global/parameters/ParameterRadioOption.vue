@@ -29,7 +29,6 @@
 </template>
 
 <script setup lang="ts">
-import LgvButton from '@lib/components/base/LgvButton.vue';
 import { useTemplateRef } from 'vue';
 
 defineProps<{

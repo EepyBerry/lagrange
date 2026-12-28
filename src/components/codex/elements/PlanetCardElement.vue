@@ -124,8 +124,6 @@
 
 <script setup lang="ts">
 import { EXTRAS_CRT_EFFECT, EXTRAS_HOLOGRAM_EFFECT, uwuifyPath } from '@core/extras';
-import LgvButton from '@lib/components/base/LgvButton.vue';
-import LgvLink from '@lib/components/base/LgvLink.vue';
 import { onMounted, ref, useTemplateRef } from 'vue';
 import ExtraMetalSlugPlanetExplosion from '@/components/global/extras/ExtraMetalSlugPlanetExplosion.vue';
 import { makeSVGCircleArc } from '@/core/utils/svg-utils';
@@ -304,6 +302,17 @@ function getPlanetCircleRadius() {
   svg .planet-preview-gizmo,
   svg .planet-preview-gizmo-inner {
     transition: none;
+  }
+}
+
+:root[dir='rtl'] {
+  .planet-card .planet-card-actions {
+    :is(button, a):first-child {
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+    }
+    :is(button, a):last-child {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
   }
 }
 </style>

@@ -23,7 +23,6 @@
 </template>
 <script setup lang="ts">
 import { EDITOR_STATE } from '@core/editor/state/editor.state';
-import LgvNotification from '@lib/components/custom/LgvNotification.vue';
 import ParameterSelect from '@/components/global/parameters/ParameterSelect.vue';
 import { PlanetClass, PlanetType } from '@/core/types';
 import { getI18nPlanetClass, getI18nPlanetType } from '@/core/utils/i18n-utils';

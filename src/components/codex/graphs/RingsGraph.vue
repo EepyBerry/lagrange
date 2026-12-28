@@ -1,6 +1,6 @@
 <template>
   <div class="graph-container">
-    <dl id="legend">
+    <dl class="legend">
       <div>
         <dt class="mathsymbol">c</dt>
         <span>=</span>
@@ -198,7 +198,7 @@ function addGradientStep(gradient: string[], step: ColorRampStep, factor: number
     0 $corner-length
   );
 
-  #legend {
+  .legend {
     z-index: 1;
     position: absolute;
     top: 6px;
@@ -383,6 +383,24 @@ function addGradientStep(gradient: string[], step: ColorRampStep, factor: number
       left: calc(50%);
       transform: translateX(-50%);
       font-size: 16px;
+    }
+  }
+}
+
+:root[dir='rtl'] {
+  .legend {
+    right: unset;
+    left: 10px;
+  }
+  .graph {
+    transform: scaleX(-1);
+    .planet-preview {
+      transform: scaleX(-1) translateY(50%) scale(calc(1 / var(--planet-radius) + -0.05 * 1 / var(--planet-radius)));
+    }
+    .ring-label > .__label {
+      transform: scaleX(-1) translateX(-50%);
+      left: unset;
+      right: 50%;
     }
   }
 }

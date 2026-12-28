@@ -36,6 +36,7 @@ ul,
 ol {
   list-style-type: none;
   padding-left: 0;
+  padding-right: 0;
 }
 
 // custom classes
@@ -48,4 +49,11 @@ ol {
 
 label {
   padding-right: 8px;
+}
+
+:root[dir='rtl'] {
+  label {
+    padding-right: unset;
+    padding-left: 8px;
+  }
 }

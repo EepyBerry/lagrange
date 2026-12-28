@@ -21,7 +21,7 @@
           />
         </div>
       </section>
-      <section ref="dialogActions" class="dialog-content" tabindex="-1">
+      <section class="dialog-content" tabindex="-1">
         <div class="dialog-content__layout">
           <span class="dialog-content__spacing" v-if="showSpacing" />
           <div class="dialog-content__main" :style="{ gridColumn: showSpacing ? '2' : 'span 2' }">
@@ -38,7 +38,6 @@
 
 <script setup lang="ts">
 import type { LgvDialogExposes } from '@lib/components/base/LgvDialog.types.ts';
-import LgvButton from '@lib/components/base/LgvButton.vue';
 import { useEventListener } from '@vueuse/core';
 import { onMounted, ref, useTemplateRef } from 'vue';
 
@@ -203,10 +202,10 @@ dialog[open] {
       display: flex;
       justify-content: center;
       gap: 4px;
-      & > * {
+      & > :is(a, button) {
         flex-grow: 1;
       }
-      & > *:last-child {
+      & > :is(a, button):last-child {
         clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
       }
     }
@@ -260,7 +259,7 @@ dialog[open] > .deco {
   height: $height;
   width: 2rem;
 
-  $leftmost-notch-clip: polygon(0 0, 100% 0, 100% calc(100% - $height), calc(100% - $height) 100%, 0 100%);
+  $leftmost-notch-clip: polygon(0 0, 100% 0, calc(100% - $height) 100%, 0 100%);
   $full-notch-clip: polygon(
     0 0,
     100% 0,
@@ -300,6 +299,59 @@ dialog[open] > .deco {
     .dialog-actions {
       flex-direction: column;
       gap: 1rem;
+    }
+  }
+}
+
+:root[dir='rtl'] {
+  dialog[open] {
+    $outer-corner-length: 18px;
+    $inner-corner-length: 21px;
+    clip-path: polygon(
+      0 0,
+      calc(100% - $outer-corner-length) 0,
+      100% $outer-corner-length,
+      100% 100%,
+      $outer-corner-length 100%,
+      0 calc(100% - $outer-corner-length)
+    );
+
+    .dialog-close-anchor {
+      padding-left: 0;
+      padding-right: 2px;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+    }
+
+    & > div {
+      .dialog-header > .dialog-title {
+        padding: 0.5rem 0.75rem 0.5rem 4rem;
+      }
+      .dialog-content > .dialog-content__layout > .dialog-content__spacing {
+        border-right: none;
+        border-left: var(--lg-var-border-width) solid var(--lg-accent);
+      }
+      .dialog-actions > :is(a, button):last-child {
+        //clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+      }
+    }
+  }
+
+  dialog[open] > .deco {
+    $height: 3px;
+    $rightmost-notch-clip: polygon(0 0, 100% 0, 100% 100%, $height 100%);
+    &:first-child {
+      left: unset;
+      right: 0.5rem;
+      clip-path: $rightmost-notch-clip;
+    }
+    &:nth-child(2) {
+      left: unset;
+      right: 3rem;
+    }
+    &:nth-child(3) {
+      left: unset;
+      right: 5.5rem;
     }
   }
 }

@@ -43,10 +43,6 @@
 import type { EditorInitErrorDialogExposes } from '@components/editor/dialogs/EditorInitErrorDialog.types.ts';
 import type { LgvDialogExposes } from '@lib/components/base/LgvDialog.types.ts';
 import type { LgvLogBlockExposes } from '@lib/components/custom/LgvLogBlock.types.ts';
-import LgvButton from '@lib/components/base/LgvButton.vue';
-import LgvDialog from '@lib/components/base/LgvDialog.vue';
-import LgvLogBlock from '@lib/components/custom/LgvLogBlock.vue';
-import LgvCollapsibleSection from '@lib/components/layout/LgvCollapsibleSection.vue';
 import { ref, type Ref, useTemplateRef } from 'vue';
 
 const dialogRef = useTemplateRef<LgvDialogExposes>('dialogRef');

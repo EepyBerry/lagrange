@@ -20,7 +20,6 @@
 
 <script setup lang="ts">
 import { autoUpdate, type Middleware, type Placement, useFloating } from '@floating-ui/vue';
-import LgvButton from '@lib/components/base/LgvButton.vue';
 import { onClickOutside, onKeyDown } from '@vueuse/core';
 import { useTemplateRef } from 'vue';
 

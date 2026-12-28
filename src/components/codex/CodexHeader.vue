@@ -43,8 +43,6 @@
 import AppHeaderNavigation from '@components/global/AppHeaderNavigation.vue';
 import SVGGizmoLagrangeBarcode from '@components/global/svg/SVGGizmoLagrangeBarcode.vue';
 import { uwuifyPath } from '@core/extras.ts';
-import LgvButton from '@lib/components/base/LgvButton.vue';
-import LgvLink from '@lib/components/base/LgvLink.vue';
 
 defineEmits(['open-file', 'export']);
 </script>

@@ -30,6 +30,8 @@
 </template>
 
 <script setup lang="ts">
+import { useDirection } from '@core/composables/direction.composable.ts';
+
 const vModel = defineModel<number>();
 const $props = withDefaults(
   defineProps<{ iid?: string; step?: number; min?: number; max?: number; disabled?: boolean }>(),
@@ -39,15 +41,19 @@ const $props = withDefaults(
     step: 1,
   },
 );
+const direction = useDirection();
+
 function set(ev: Event) {
   vModel.value = (ev.target as HTMLInputElement).valueAsNumber;
 }
+
 function calculateTrackStyle() {
   const clampedValuePct = (((vModel.value ?? 0) - $props.min) / ($props.max - $props.min)) * 100;
+  const gradientDirection = direction.value === 'rtl' ? 'left' : 'right';
   if ($props.disabled) {
-    return `linear-gradient(to right, var(--lg-button-disabled) 0, var(--lg-button-disabled) ${clampedValuePct}%, var(--lg-input-disabled) ${clampedValuePct}%, var(--lg-input-disabled) 100%)`;
+    return `linear-gradient(to ${gradientDirection}, var(--lg-button-disabled) 0, var(--lg-button-disabled) ${clampedValuePct}%, var(--lg-input-disabled) ${clampedValuePct}%, var(--lg-input-disabled) 100%)`;
   } else {
-    return `linear-gradient(to right, var(--lg-input-contrast-focus) 0, var(--lg-input-contrast-focus) ${clampedValuePct}%, var(--lg-input) ${clampedValuePct}%, var(--lg-input) 100%)`;
+    return `linear-gradient(to ${gradientDirection}, var(--lg-input-contrast-focus) 0, var(--lg-input-contrast-focus) ${clampedValuePct}%, var(--lg-input) ${clampedValuePct}%, var(--lg-input) 100%)`;
   }
 }
 </script>
